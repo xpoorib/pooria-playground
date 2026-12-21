@@ -1,0 +1,5344 @@
+{
+  "modules": [
+    {
+      "name": "API",
+      "bundled": "lib/API.por",
+      "symbols": [
+        {
+          "name": "ok",
+          "kind": "function",
+          "detail": "function ok(value as Any) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "created",
+          "kind": "function",
+          "detail": "function created(value as Any) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "no_content",
+          "kind": "function",
+          "detail": "function no_content() as Map[Any,Any]",
+          "params": [],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "fail",
+          "kind": "function",
+          "detail": "function fail(status as Int, code as Text, message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "status",
+              "type": "Int"
+            },
+            {
+              "name": "code",
+              "type": "Text"
+            },
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "bad_request",
+          "kind": "function",
+          "detail": "function bad_request(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "unauthorized",
+          "kind": "function",
+          "detail": "function unauthorized(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "forbidden",
+          "kind": "function",
+          "detail": "function forbidden(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "not_found",
+          "kind": "function",
+          "detail": "function not_found(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "conflict",
+          "kind": "function",
+          "detail": "function conflict(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "server_error",
+          "kind": "function",
+          "detail": "function server_error(message as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "body_json",
+          "kind": "function",
+          "detail": "function body_json(req as Request) as Any",
+          "doc": "Body as any JSON value; empty body -> empty object. Invalid JSON\nraises with kind \"json\" (API.errors() turns it into a 400).",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "body_object",
+          "kind": "function",
+          "detail": "function body_object(req as Request) as Map[Any,Any]",
+          "doc": "Body as a JSON object; empty body -> {}. A valid JSON body that is\nnot an object raises an \"API: ...\" fault.",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "body_array",
+          "kind": "function",
+          "detail": "function body_array(req as Request) as List[Any]",
+          "doc": "Body as a JSON array; empty body -> []. A valid JSON body that is\nnot an array raises an \"API: ...\" fault.",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "path_param",
+          "kind": "function",
+          "detail": "function path_param(req as Request, name as Text) as Text",
+          "doc": "Path parameter lookup; missing parameter raises (routing guarantees\n:name segments, so a miss is a programming error).",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            },
+            {
+              "name": "name",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "query_int",
+          "kind": "function",
+          "detail": "function query_int(req as Request, name as Text, fallback as Int) as Int",
+          "doc": "Query parameter as Int. Missing OR non-numeric -> fallback\n(lenient by design; validate explicitly with missing_fields-style\nchecks when a wrong value must be a 400).",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            },
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "fallback",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "missing_fields",
+          "kind": "function",
+          "detail": "function missing_fields(obj as Map[Any,Any], fields as List[Any]) as List[Any]",
+          "doc": "Names from `fields` that are absent or null in `obj`. Empty result\n= valid. Never raises.",
+          "params": [
+            {
+              "name": "obj",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "fields",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "require",
+          "kind": "function",
+          "detail": "function require(cond as Bool, message as Text) as Void",
+          "doc": "Raise an \"API: ...\" fault unless cond holds.",
+          "params": [
+            {
+              "name": "cond",
+              "type": "Bool"
+            },
+            {
+              "name": "message",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "errors",
+          "kind": "function",
+          "detail": "function errors() as Func",
+          "doc": "FIRST middleware: turns JSON parse faults (kind \"json\") and this\nmodule's validation faults (\"API: \" prefix) into 400 envelopes;\nre-raises everything else for Web's dispatcher (-> 500).",
+          "params": [],
+          "ret": "Func"
+        }
+      ],
+      "doc": "API module: JSON REST helpers on top of Web (spec 12.13).\n\nConventions:\n- Success envelope:   {\"ok\": true,  \"data\": <value>}\n- Error envelope:     {\"ok\": false, \"error\": {\"code\": \"...\", \"message\": \"...\"}}\n- Validation faults raised by this module carry the \"API: \" message\n  prefix; register API.errors() as the FIRST middleware and those\n  (plus JSON parse faults, kind \"json\") become 400 envelopes instead\n  of 500s. Everything else still surfaces as 500."
+    },
+    {
+      "name": "Binary",
+      "bundled": "lib/Binary.por",
+      "symbols": [
+        {
+          "name": "bin_open",
+          "kind": "native",
+          "detail": "native bin_open(path as Text, mode as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "mode",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_close",
+          "kind": "native",
+          "detail": "native bin_close(h as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "bin_size",
+          "kind": "native",
+          "detail": "native bin_size(h as Int) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_tell",
+          "kind": "native",
+          "detail": "native bin_tell(h as Int) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_seek",
+          "kind": "native",
+          "detail": "native bin_seek(h as Int, offset as Int, whence as Text) as Void",
+          "doc": "whence: \"start\" | \"current\" | \"end\".",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "whence",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "bin_read",
+          "kind": "native",
+          "detail": "native bin_read(h as Int, count as Int) as List[Any]",
+          "doc": "Up to `count` bytes from the current position; empty list at EOF.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_read_at",
+          "kind": "native",
+          "detail": "native bin_read_at(h as Int, offset as Int, count as Int) as List[Any]",
+          "doc": "Read at an absolute offset without moving the current position.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_write",
+          "kind": "native",
+          "detail": "native bin_write(h as Int, data as List[Any]) as Int",
+          "doc": "Writes the whole list at the current position; returns bytes written.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_write_at",
+          "kind": "native",
+          "detail": "native bin_write_at(h as Int, offset as Int, data as List[Any]) as Int",
+          "doc": "Writes at an absolute offset without moving the current position.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_truncate",
+          "kind": "native",
+          "detail": "native bin_truncate(h as Int, size as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "size",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "bin_flush",
+          "kind": "native",
+          "detail": "native bin_flush(h as Int) as Void",
+          "doc": "flush: stdio buffer -> OS. sync: buffer -> OS -> disk (durable).",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "bin_sync",
+          "kind": "native",
+          "detail": "native bin_sync(h as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "bin_encode_int",
+          "kind": "native",
+          "detail": "native bin_encode_int(value as Int, width as Int, signed as Bool, little as Bool) as List[Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "signed",
+              "type": "Bool"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_decode_int",
+          "kind": "native",
+          "detail": "native bin_decode_int(data as List[Any], offset as Int, width as Int, signed as Bool, little as Bool) as Int",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "signed",
+              "type": "Bool"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_encode_float",
+          "kind": "native",
+          "detail": "native bin_encode_float(value as Num, width as Int, little as Bool) as List[Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Num"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_decode_float",
+          "kind": "native",
+          "detail": "native bin_decode_float(data as List[Any], offset as Int, width as Int, little as Bool) as Num",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "bin_crc32",
+          "kind": "native",
+          "detail": "native bin_crc32(data as List[Any]) as Int",
+          "doc": "CRC-32 (IEEE 802.3): crc32 of \"123456789\" is 3421780262 (0xCBF43926).",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bin_str_bytes",
+          "kind": "native",
+          "detail": "native bin_str_bytes(text as Text) as List[Any]",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_bytes_str",
+          "kind": "native",
+          "detail": "native bin_bytes_str(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "bin_to_hex",
+          "kind": "native",
+          "detail": "native bin_to_hex(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "bin_from_hex",
+          "kind": "native",
+          "detail": "native bin_from_hex(hex as Text) as List[Any]",
+          "params": [
+            {
+              "name": "hex",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_zeros",
+          "kind": "native",
+          "detail": "native bin_zeros(count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_slice",
+          "kind": "native",
+          "detail": "native bin_slice(data as List[Any], at as Int, count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_concat",
+          "kind": "native",
+          "detail": "native bin_concat(a as List[Any], b as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_append",
+          "kind": "native",
+          "detail": "native bin_append(data as List[Any], byte as Int) as List[Any]",
+          "doc": "Mutates and returns the same buffer.",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "byte",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_copy",
+          "kind": "native",
+          "detail": "native bin_copy(data as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bin_equal",
+          "kind": "native",
+          "detail": "native bin_equal(a as List[Any], b as List[Any]) as Bool",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "bin_compare",
+          "kind": "native",
+          "detail": "native bin_compare(a as List[Any], b as List[Any]) as Int",
+          "doc": "Lexicographic: -1, 0 or 1 (shorter buffer is less on a common prefix).",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "open",
+          "kind": "function",
+          "detail": "function open(path as Text, mode as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "mode",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "close",
+          "kind": "function",
+          "detail": "function close(h as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "size",
+          "kind": "function",
+          "detail": "function size(h as Int) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "tell",
+          "kind": "function",
+          "detail": "function tell(h as Int) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "seek",
+          "kind": "function",
+          "detail": "function seek(h as Int, offset as Int, whence as Text) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "whence",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "read",
+          "kind": "function",
+          "detail": "function read(h as Int, count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "read_at",
+          "kind": "function",
+          "detail": "function read_at(h as Int, offset as Int, count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "write",
+          "kind": "function",
+          "detail": "function write(h as Int, data as List[Any]) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "write_at",
+          "kind": "function",
+          "detail": "function write_at(h as Int, offset as Int, data as List[Any]) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "truncate",
+          "kind": "function",
+          "detail": "function truncate(h as Int, size as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "size",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "flush",
+          "kind": "function",
+          "detail": "function flush(h as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "sync",
+          "kind": "function",
+          "detail": "function sync(h as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "encode_int",
+          "kind": "function",
+          "detail": "function encode_int(value as Int, width as Int, signed as Bool, little as Bool) as List[Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "signed",
+              "type": "Bool"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "decode_int",
+          "kind": "function",
+          "detail": "function decode_int(data as List[Any], offset as Int, width as Int, signed as Bool, little as Bool) as Int",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "signed",
+              "type": "Bool"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "encode_float",
+          "kind": "function",
+          "detail": "function encode_float(value as Num, width as Int, little as Bool) as List[Any]",
+          "params": [
+            {
+              "name": "value",
+              "type": "Num"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "decode_float",
+          "kind": "function",
+          "detail": "function decode_float(data as List[Any], offset as Int, width as Int, little as Bool) as Num",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "offset",
+              "type": "Int"
+            },
+            {
+              "name": "width",
+              "type": "Int"
+            },
+            {
+              "name": "little",
+              "type": "Bool"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "crc32",
+          "kind": "function",
+          "detail": "function crc32(data as List[Any]) as Int",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "str_bytes",
+          "kind": "function",
+          "detail": "function str_bytes(text as Text) as List[Any]",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "bytes_str",
+          "kind": "function",
+          "detail": "function bytes_str(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "to_hex",
+          "kind": "function",
+          "detail": "function to_hex(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "from_hex",
+          "kind": "function",
+          "detail": "function from_hex(hex as Text) as List[Any]",
+          "params": [
+            {
+              "name": "hex",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "zeros",
+          "kind": "function",
+          "detail": "function zeros(count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "slice",
+          "kind": "function",
+          "detail": "function slice(data as List[Any], at as Int, count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "concat",
+          "kind": "function",
+          "detail": "function concat(a as List[Any], b as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "append",
+          "kind": "function",
+          "detail": "function append(data as List[Any], byte as Int) as List[Any]",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            },
+            {
+              "name": "byte",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "copy",
+          "kind": "function",
+          "detail": "function copy(data as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "equal",
+          "kind": "function",
+          "detail": "function equal(a as List[Any], b as List[Any]) as Bool",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "compare",
+          "kind": "function",
+          "detail": "function compare(a as List[Any], b as List[Any]) as Int",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        }
+      ],
+      "doc": "Binary module: byte buffers, random-access binary files, fixed-width\ninteger/float encoding with explicit byte order, checksums and hex.\n\nBytes are List[Int] with every element in 0..255 (validated on every\nboundary). File handles are Int values validated on every call: a\nclosed or unknown handle raises a catchable fault, never a crash.\nPer-call bounds: reads <= 4 MiB, writes <= 64 MiB.\n--- file handles ------------------------------------------------------\nmode: \"read\" | \"write\" (create/truncate) | \"append\" | \"update\".\nopen raises \"io\" on failure; it never returns an invalid handle."
+    },
+    {
+      "name": "Collections",
+      "bundled": "lib/Collections.por",
+      "symbols": [
+        {
+          "name": "list_push",
+          "kind": "native",
+          "detail": "native list_push(xs as List[Any], v as Any) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "list_pop",
+          "kind": "native",
+          "detail": "native list_pop(xs as List[Any]) as Any",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "list_insert",
+          "kind": "native",
+          "detail": "native list_insert(xs as List[Any], at as Int, v as Any) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "list_remove_at",
+          "kind": "native",
+          "detail": "native list_remove_at(xs as List[Any], at as Int) as Any",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "list_index_of",
+          "kind": "native",
+          "detail": "native list_index_of(xs as List[Any], v as Any) as Int",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "map_keys",
+          "kind": "native",
+          "detail": "native map_keys(m as Map[Any,Any]) as List[Any]",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "map_values",
+          "kind": "native",
+          "detail": "native map_values(m as Map[Any,Any]) as List[Any]",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "map_has",
+          "kind": "native",
+          "detail": "native map_has(m as Map[Any,Any], k as Any) as Bool",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "k",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "map_remove",
+          "kind": "native",
+          "detail": "native map_remove(m as Map[Any,Any], k as Any) as Bool",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "k",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "cmp",
+          "kind": "native",
+          "detail": "native cmp(a as Any, b as Any) as Int",
+          "params": [
+            {
+              "name": "a",
+              "type": "Any"
+            },
+            {
+              "name": "b",
+              "type": "Any"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "eq",
+          "kind": "native",
+          "detail": "native eq(a as Any, b as Any) as Bool",
+          "params": [
+            {
+              "name": "a",
+              "type": "Any"
+            },
+            {
+              "name": "b",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "push",
+          "kind": "function",
+          "detail": "function push(xs as List[Any], v as Any) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "pop",
+          "kind": "function",
+          "detail": "function pop(xs as List[Any]) as Any",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "insert",
+          "kind": "function",
+          "detail": "function insert(xs as List[Any], at as Int, v as Any) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "remove_at",
+          "kind": "function",
+          "detail": "function remove_at(xs as List[Any], at as Int) as Any",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "index_of",
+          "kind": "function",
+          "detail": "function index_of(xs as List[Any], v as Any) as Int",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "contains",
+          "kind": "function",
+          "detail": "function contains(xs as List[Any], v as Any) as Bool",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "keys",
+          "kind": "function",
+          "detail": "function keys(m as Map[Any,Any]) as List[Any]",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "values",
+          "kind": "function",
+          "detail": "function values(m as Map[Any,Any]) as List[Any]",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "has",
+          "kind": "function",
+          "detail": "function has(m as Map[Any,Any], k as Any) as Bool",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "k",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "remove",
+          "kind": "function",
+          "detail": "function remove(m as Map[Any,Any], k as Any) as Bool",
+          "params": [
+            {
+              "name": "m",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "k",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "reverse",
+          "kind": "function",
+          "detail": "function reverse(xs as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "concat",
+          "kind": "function",
+          "detail": "function concat(a as List[Any], b as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "sort",
+          "kind": "function",
+          "detail": "function sort(xs as List[Any]) as List[Any]",
+          "doc": "Sorts the list in place using Collections.cmp and returns it.",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "sum",
+          "kind": "function",
+          "detail": "function sum(xs as List[Int]) as Int",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Int]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "map_list",
+          "kind": "function",
+          "detail": "function map_list(xs as List[Any], f as Func) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "f",
+              "type": "Func"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "filter",
+          "kind": "function",
+          "detail": "function filter(xs as List[Any], f as Func) as List[Any]",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "f",
+              "type": "Func"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "reduce",
+          "kind": "function",
+          "detail": "function reduce(xs as List[Any], init as Any, f as Func) as Any",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "init",
+              "type": "Any"
+            },
+            {
+              "name": "f",
+              "type": "Func"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "any",
+          "kind": "function",
+          "detail": "function any(xs as List[Any], f as Func) as Bool",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "f",
+              "type": "Func"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "all",
+          "kind": "function",
+          "detail": "function all(xs as List[Any], f as Func) as Bool",
+          "params": [
+            {
+              "name": "xs",
+              "type": "List[Any]"
+            },
+            {
+              "name": "f",
+              "type": "Func"
+            }
+          ],
+          "ret": "Bool"
+        }
+      ],
+      "doc": "Collections module: list/map helpers and generic algorithms."
+    },
+    {
+      "name": "Conversion",
+      "bundled": "lib/Conversion.por",
+      "symbols": [
+        {
+          "name": "expect_int",
+          "kind": "native",
+          "detail": "native expect_int(v as Any) as Int",
+          "doc": "Conversion module: explicit, checked conversions from dynamic values.\nPOORIA's static types never flow Any into a concrete type implicitly\n(spec 5.3); these functions perform the conversion at runtime and\nraise a catchable fault on a type mismatch (spec 12.7).",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "expect_num",
+          "kind": "native",
+          "detail": "native expect_num(v as Any) as Num",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "expect_text",
+          "kind": "native",
+          "detail": "native expect_text(v as Any) as Text",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "expect_bool",
+          "kind": "native",
+          "detail": "native expect_bool(v as Any) as Bool",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "expect_list",
+          "kind": "native",
+          "detail": "native expect_list(v as Any) as List[Any]",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "expect_map",
+          "kind": "native",
+          "detail": "native expect_map(v as Any) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "expect_func",
+          "kind": "native",
+          "detail": "native expect_func(v as Any) as Func",
+          "params": [
+            {
+              "name": "v",
+              "type": "Any"
+            }
+          ],
+          "ret": "Func"
+        }
+      ],
+      "doc": "Conversion module: explicit, checked conversions from dynamic values.\nPOORIA's static types never flow Any into a concrete type implicitly\n(spec 5.3); these functions perform the conversion at runtime and\nraise a catchable fault on a type mismatch (spec 12.7)."
+    },
+    {
+      "name": "DB",
+      "bundled": "lib/DB.por",
+      "symbols": [
+        {
+          "name": "open_paths",
+          "kind": "variable",
+          "detail": "let open_paths as Map[Any,Any]",
+          "doc": "Paths currently open in THIS process (double-open guard)."
+        },
+        {
+          "name": "u16",
+          "kind": "function",
+          "detail": "function u16(b as List[Any], off as Int) as Int",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            },
+            {
+              "name": "off",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "u32",
+          "kind": "function",
+          "detail": "function u32(b as List[Any], off as Int) as Int",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            },
+            {
+              "name": "off",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "set_u16",
+          "kind": "function",
+          "detail": "function set_u16(b as List[Any], off as Int, v as Int) as Void",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            },
+            {
+              "name": "off",
+              "type": "Int"
+            },
+            {
+              "name": "v",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "set_u32",
+          "kind": "function",
+          "detail": "function set_u32(b as List[Any], off as Int, v as Int) as Void",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            },
+            {
+              "name": "off",
+              "type": "Int"
+            },
+            {
+              "name": "v",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "zeros",
+          "kind": "function",
+          "detail": "function zeros(n as Int) as List[Any]",
+          "params": [
+            {
+              "name": "n",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "slice",
+          "kind": "function",
+          "detail": "function slice(b as List[Any], at as Int, count as Int) as List[Any]",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            },
+            {
+              "name": "at",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "append_all",
+          "kind": "function",
+          "detail": "function append_all(dst as List[Any], src as List[Any]) as Void",
+          "params": [
+            {
+              "name": "dst",
+              "type": "List[Any]"
+            },
+            {
+              "name": "src",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "eq_bytes",
+          "kind": "function",
+          "detail": "function eq_bytes(a as List[Any], b as List[Any]) as Bool",
+          "params": [
+            {
+              "name": "a",
+              "type": "List[Any]"
+            },
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "crc",
+          "kind": "function",
+          "detail": "function crc(b as List[Any]) as Int",
+          "params": [
+            {
+              "name": "b",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "bucket_of",
+          "kind": "function",
+          "detail": "function bucket_of(key as Text, buckets as Int) as Int",
+          "doc": "FNV-style string hash folded into bucket count (index use).",
+          "params": [
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "buckets",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "PAGE_SIZE",
+          "kind": "variable",
+          "detail": "let PAGE_SIZE as Int"
+        },
+        {
+          "name": "PAGE_USABLE",
+          "kind": "variable",
+          "detail": "let PAGE_USABLE as Int"
+        },
+        {
+          "name": "PAGE_MAGIC",
+          "kind": "variable",
+          "detail": "let PAGE_MAGIC as Int"
+        },
+        {
+          "name": "page_new",
+          "kind": "function",
+          "detail": "function page_new(no as Int) as List[Any]",
+          "params": [
+            {
+              "name": "no",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "page_count",
+          "kind": "function",
+          "detail": "function page_count(p as List[Any]) as Int",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "page_free",
+          "kind": "function",
+          "detail": "function page_free(p as List[Any]) as Int",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "page_get",
+          "kind": "function",
+          "detail": "function page_get(p as List[Any], i as Int) as List[Any]",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            },
+            {
+              "name": "i",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "page_add",
+          "kind": "function",
+          "detail": "function page_add(p as List[Any], rec as List[Any]) as Bool",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            },
+            {
+              "name": "rec",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "page_delete",
+          "kind": "function",
+          "detail": "function page_delete(p as List[Any], i as Int) as Bool",
+          "doc": "Remove slot i by rebuilding the page with the remaining records.",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            },
+            {
+              "name": "i",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "page_seal",
+          "kind": "function",
+          "detail": "function page_seal(p as List[Any]) as Void",
+          "doc": "Stamp the CRC so the page is ready for disk.",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "page_verify",
+          "kind": "function",
+          "detail": "function page_verify(p as List[Any], want_no as Int) as Bool",
+          "doc": "Integrity: magic, page number sanity, CRC.",
+          "params": [
+            {
+              "name": "p",
+              "type": "List[Any]"
+            },
+            {
+              "name": "want_no",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "STORE_MAGIC",
+          "kind": "variable",
+          "detail": "let STORE_MAGIC as Int"
+        },
+        {
+          "name": "store_create",
+          "kind": "function",
+          "detail": "function store_create(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "store_open",
+          "kind": "function",
+          "detail": "function store_open(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "store_page_count",
+          "kind": "function",
+          "detail": "function store_page_count(h as Int) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "store_write_header",
+          "kind": "function",
+          "detail": "function store_write_header(h as Int, count as Int) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "count",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "store_read_page",
+          "kind": "function",
+          "detail": "function store_read_page(h as Int, no as Int) as List[Any]",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "store_write_page",
+          "kind": "function",
+          "detail": "function store_write_page(h as Int, no as Int, p as List[Any]) as Void",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            },
+            {
+              "name": "p",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "store_alloc",
+          "kind": "function",
+          "detail": "function store_alloc(h as Int) as Int",
+          "doc": "Append a fresh zeroed page and return its number.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "IDX_BUCKETS",
+          "kind": "variable",
+          "detail": "let IDX_BUCKETS as Int"
+        },
+        {
+          "name": "idx_create",
+          "kind": "function",
+          "detail": "function idx_create(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "idx_bucket_page",
+          "kind": "function",
+          "detail": "function idx_bucket_page(key as Text) as Int",
+          "params": [
+            {
+              "name": "key",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "idx_entry",
+          "kind": "function",
+          "detail": "function idx_entry(key as Text, page_no as Int, slot as Int) as List[Any]",
+          "params": [
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "page_no",
+              "type": "Int"
+            },
+            {
+              "name": "slot",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "idx_put",
+          "kind": "function",
+          "detail": "function idx_put(path as Text, key as Text, page_no as Int, slot as Int) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "page_no",
+              "type": "Int"
+            },
+            {
+              "name": "slot",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "idx_get",
+          "kind": "function",
+          "detail": "function idx_get(path as Text, key as Text) as List[Any]",
+          "doc": "Returns [page_no, slot] or [] when the key is absent.",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "idx_remove",
+          "kind": "function",
+          "detail": "function idx_remove(path as Text, key as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "store_read_idx",
+          "kind": "function",
+          "detail": "function store_read_idx(h as Int, no as Int) as List[Any]",
+          "doc": "Index files reuse the page layout; read a bucket page by number.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "WAL_BEGIN",
+          "kind": "variable",
+          "detail": "let WAL_BEGIN as Int"
+        },
+        {
+          "name": "WAL_PAGE",
+          "kind": "variable",
+          "detail": "let WAL_PAGE as Int"
+        },
+        {
+          "name": "WAL_COMMIT",
+          "kind": "variable",
+          "detail": "let WAL_COMMIT as Int"
+        },
+        {
+          "name": "WAL_ROLLBACK",
+          "kind": "variable",
+          "detail": "let WAL_ROLLBACK as Int"
+        },
+        {
+          "name": "wal_header_len",
+          "kind": "function",
+          "detail": "function wal_header_len() as Int",
+          "params": [],
+          "ret": "Int"
+        },
+        {
+          "name": "wal_append",
+          "kind": "function",
+          "detail": "function wal_append(h as Int, lsn as Int, typ as Int, page_no as Int, payload as List[Any]) as Int",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "lsn",
+              "type": "Int"
+            },
+            {
+              "name": "typ",
+              "type": "Int"
+            },
+            {
+              "name": "page_no",
+              "type": "Int"
+            },
+            {
+              "name": "payload",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "wal_scan",
+          "kind": "function",
+          "detail": "function wal_scan(h as Int) as List[Any]",
+          "doc": "Scan the log. Returns a list of records:\n  [lsn, type, page_no, payload]  (payload = [] for non-page types)\nStops at the first torn/invalid record; the caller truncates there.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "wal_replay",
+          "kind": "function",
+          "detail": "function wal_replay(h as Int) as List[Any]",
+          "doc": "Replay committed transactions. Returns [page_images, valid_end]\nwhere page_images is a list of [page_no, bytes] from committed txs\n(last writer wins), and valid_end is the offset to truncate at.",
+          "params": [
+            {
+              "name": "h",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "Dirty",
+          "kind": "record",
+          "detail": "type Dirty",
+          "fields": [
+            {
+              "name": "no",
+              "type": "Int"
+            },
+            {
+              "name": "bytes",
+              "type": "List[Any]"
+            }
+          ]
+        },
+        {
+          "name": "last_recovery",
+          "kind": "variable",
+          "detail": "let last_recovery as Int"
+        },
+        {
+          "name": "Db",
+          "kind": "record",
+          "detail": "type Db",
+          "fields": [
+            {
+              "name": "h",
+              "type": "Int"
+            },
+            {
+              "name": "wh",
+              "type": "Int"
+            },
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "idx_path",
+              "type": "Text"
+            },
+            {
+              "name": "wal_path",
+              "type": "Text"
+            },
+            {
+              "name": "dirty",
+              "type": "List[Dirty]"
+            },
+            {
+              "name": "idx_ops",
+              "type": "List[Any]"
+            },
+            {
+              "name": "tx_open",
+              "type": "Bool"
+            }
+          ]
+        },
+        {
+          "name": "db_wal_path",
+          "kind": "function",
+          "detail": "function db_wal_path(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "db_idx_path",
+          "kind": "function",
+          "detail": "function db_idx_path(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "open",
+          "kind": "function",
+          "detail": "function open(path as Text) as Db",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Db"
+        },
+        {
+          "name": "close",
+          "kind": "function",
+          "detail": "function close(db as Db) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "get_page",
+          "kind": "function",
+          "detail": "function get_page(db as Db, no as Int) as List[Any]",
+          "doc": "Overlay-aware page read: dirty (uncommitted) images win.",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "put_page",
+          "kind": "function",
+          "detail": "function put_page(db as Db, no as Int, p as List[Any]) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            },
+            {
+              "name": "p",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "idx_touch",
+          "kind": "function",
+          "detail": "function idx_touch(db as Db, kind as Int, key as Text, no as Int, slot as Int) as Void",
+          "doc": "Index updates follow the transaction: stashed while a tx is open,\napplied after the pages are durable (commit) or discarded (rollback).",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "kind",
+              "type": "Int"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            },
+            {
+              "name": "slot",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "idx_apply",
+          "kind": "function",
+          "detail": "function idx_apply(db as Db) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "keys",
+          "kind": "function",
+          "detail": "function keys(db as Db) as List[Any]",
+          "doc": "All keys currently in the committed index (bucket order, sorted\nfor determinism). Reads the index file directly: keys stashed by\nan open transaction are not visible until commit (same semantics\nas get for in-transaction puts).",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "begin",
+          "kind": "function",
+          "detail": "function begin(db as Db) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "commit",
+          "kind": "function",
+          "detail": "function commit(db as Db) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "rollback",
+          "kind": "function",
+          "detail": "function rollback(db as Db) as Void",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "RECORD_VERSION",
+          "kind": "variable",
+          "detail": "let RECORD_VERSION as Int",
+          "doc": "Record format v1 (documented in README):\n  [0]      version u8 (currently 1)\n  [1..2]   key length u16\n  [3..4]   value length u16\n  [5..]    key bytes, value bytes\n  [last 4] CRC-32 of every preceding byte"
+        },
+        {
+          "name": "make_record",
+          "kind": "function",
+          "detail": "function make_record(key as Text, val as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "val",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "record_ok",
+          "kind": "function",
+          "detail": "function record_ok(r as List[Any]) as Bool",
+          "doc": "Structural + version + CRC validation. Unknown versions and any\nmalformation return false - never a partial/trusted read.",
+          "params": [
+            {
+              "name": "r",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "record_value",
+          "kind": "function",
+          "detail": "function record_value(r as List[Any]) as List[Any]",
+          "params": [
+            {
+              "name": "r",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "record_key",
+          "kind": "function",
+          "detail": "function record_key(r as List[Any]) as Text",
+          "doc": "Store a record: replace in place, else first-fit page, else alloc.\nThe key of a stored data record (layout: ver, klen, vlen, key...).",
+          "params": [
+            {
+              "name": "r",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "reindex_shift",
+          "kind": "function",
+          "detail": "function reindex_shift(db as Db, p as List[Any], no as Int, from_slot as Int, n_before as Int) as Void",
+          "doc": "page_delete rebuilds the page without the deleted record, so every\nrecord that was AFTER the hole shifts down one slot. Their index\nentries still point at the old slots - re-point them. Call after\npage_delete, before page_add (which appends at the end).",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "p",
+              "type": "List[Any]"
+            },
+            {
+              "name": "no",
+              "type": "Int"
+            },
+            {
+              "name": "from_slot",
+              "type": "Int"
+            },
+            {
+              "name": "n_before",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "put",
+          "kind": "function",
+          "detail": "function put(db as Db, key as Text, val as List[Any]) as Bool",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            },
+            {
+              "name": "val",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "get",
+          "kind": "function",
+          "detail": "function get(db as Db, key as Text) as List[Any]",
+          "doc": "[1, value] when present, [0, []] when absent, [-1, []] on corrupt.",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "delete",
+          "kind": "function",
+          "detail": "function delete(db as Db, key as Text) as Bool",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            },
+            {
+              "name": "key",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "recover",
+          "kind": "function",
+          "detail": "function recover(db as Db) as Int",
+          "doc": "Apply any committed-but-unapplied WAL images, then truncate the log.\nReturns the number of page images replayed.",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "integrity",
+          "kind": "function",
+          "detail": "function integrity(db as Db) as List[Any]",
+          "doc": "Verify header + every page CRC. Returns [ok_pages, bad_pages].",
+          "params": [
+            {
+              "name": "db",
+              "type": "Db"
+            }
+          ],
+          "ret": "List[Any]"
+        }
+      ],
+      "doc": "DB module: key-value database on a page store - persistent hash\nindex, write-ahead log, transactions (begin/commit/rollback),\ncrash recovery and integrity verification (spec 12.14).\n\nFile format (see examples/database-readiness/README.md):\n  pages 4096 B, magic PODB, slot dir 12+4i, records grow down from\n  4092, page CRC over [0..4091] at [4092..4095]; records are\n  [version u8=1][klen u16][vlen u16][key][value][crc32]; WAL\n  [lsn 4][type 1][page_no 4][plen 2][payload][crc4].\n\nProcess safety: open() takes an exclusive Files.lock on\npath+\".lock\" (2 s timeout) and refuses a second open of the same\npath in this process; close() releases both. Single writer per\ndatabase; concurrent writers are rejected, not queued.\nDurability: commit order is WAL durable -> index -> pages durable.\nNot a production DBMS: no queries, no replication, no fairness\nguarantee on lock waits."
+    },
+    {
+      "name": "Encoding",
+      "bundled": "lib/Encoding.por",
+      "symbols": [
+        {
+          "name": "b64_encode",
+          "kind": "native",
+          "detail": "native b64_encode(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "b64_decode",
+          "kind": "native",
+          "detail": "native b64_decode(text as Text) as List[Any]",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "base64_encode",
+          "kind": "function",
+          "detail": "function base64_encode(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "base64_decode",
+          "kind": "function",
+          "detail": "function base64_decode(text as Text) as List[Any]",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "hex_encode",
+          "kind": "function",
+          "detail": "function hex_encode(data as List[Any]) as Text",
+          "params": [
+            {
+              "name": "data",
+              "type": "List[Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "hex_decode",
+          "kind": "function",
+          "detail": "function hex_decode(text as Text) as List[Any]",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        }
+      ],
+      "doc": "Encoding module: text<->bytes codecs. Hex also remains available as\nBinary.to_hex/from_hex (spec 12.10); this module is the home for\nadditional codecs. Base64 is RFC 4648 with strict, canonical\ndecoding: bad alphabet, bad padding, bad length or non-canonical\ntrailing bits all raise a catchable fault - never silent truncation."
+    },
+    {
+      "name": "Files",
+      "bundled": "lib/Files.por",
+      "symbols": [
+        {
+          "name": "read_file",
+          "kind": "native",
+          "detail": "native read_file(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "write_file",
+          "kind": "native",
+          "detail": "native write_file(path as Text, data as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "data",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "append_file",
+          "kind": "native",
+          "detail": "native append_file(path as Text, data as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "data",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_exists",
+          "kind": "native",
+          "detail": "native fs_exists(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "fs_remove",
+          "kind": "native",
+          "detail": "native fs_remove(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_mkdir",
+          "kind": "native",
+          "detail": "native fs_mkdir(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_is_file",
+          "kind": "native",
+          "detail": "native fs_is_file(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "fs_is_dir",
+          "kind": "native",
+          "detail": "native fs_is_dir(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "fs_list",
+          "kind": "native",
+          "detail": "native fs_list(path as Text) as List[Any]",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "fs_size",
+          "kind": "native",
+          "detail": "native fs_size(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "fs_mtime",
+          "kind": "native",
+          "detail": "native fs_mtime(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "fs_copy",
+          "kind": "native",
+          "detail": "native fs_copy(src as Text, dest as Text) as Void",
+          "params": [
+            {
+              "name": "src",
+              "type": "Text"
+            },
+            {
+              "name": "dest",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_move",
+          "kind": "native",
+          "detail": "native fs_move(src as Text, dest as Text) as Void",
+          "params": [
+            {
+              "name": "src",
+              "type": "Text"
+            },
+            {
+              "name": "dest",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_rmdir",
+          "kind": "native",
+          "detail": "native fs_rmdir(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_remove_all",
+          "kind": "native",
+          "detail": "native fs_remove_all(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_join",
+          "kind": "native",
+          "detail": "native fs_join(a as Text, b as Text) as Text",
+          "params": [
+            {
+              "name": "a",
+              "type": "Text"
+            },
+            {
+              "name": "b",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_normalize",
+          "kind": "native",
+          "detail": "native fs_normalize(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_temp_file",
+          "kind": "native",
+          "detail": "native fs_temp_file() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_temp_dir",
+          "kind": "native",
+          "detail": "native fs_temp_dir() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_cwd",
+          "kind": "native",
+          "detail": "native fs_cwd() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_is_symlink",
+          "kind": "native",
+          "detail": "native fs_is_symlink(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "fs_env_get",
+          "kind": "native",
+          "detail": "native fs_env_get(name as Text) as Text",
+          "params": [
+            {
+              "name": "name",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "fs_env_set",
+          "kind": "native",
+          "detail": "native fs_env_set(name as Text, value as Text) as Void",
+          "params": [
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "value",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "fs_lock",
+          "kind": "native",
+          "detail": "native fs_lock(path as Text, timeout_ms as Int) as Bool",
+          "doc": "Advisory exclusive file locks (spec 12.5). lock() creates the file\nif needed, retries up to timeout_ms (0 = one try) and returns true\nwhen the lock is held (re-locking the same path in this process is\na no-op that also returns true). unlock() releases it; lock files\nare never deleted. Cross-process exclusive; see spec for the\nPOSIX/Windows semantics and the \"do not touch lock files\" caveat.",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "fs_unlock",
+          "kind": "native",
+          "detail": "native fs_unlock(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "read",
+          "kind": "function",
+          "detail": "function read(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "write",
+          "kind": "function",
+          "detail": "function write(path as Text, data as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "data",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "append",
+          "kind": "function",
+          "detail": "function append(path as Text, data as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "data",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "exists",
+          "kind": "function",
+          "detail": "function exists(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "remove",
+          "kind": "function",
+          "detail": "function remove(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "mkdir",
+          "kind": "function",
+          "detail": "function mkdir(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "is_file",
+          "kind": "function",
+          "detail": "function is_file(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "is_dir",
+          "kind": "function",
+          "detail": "function is_dir(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "list",
+          "kind": "function",
+          "detail": "function list(path as Text) as List[Any]",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "read_lines",
+          "kind": "function",
+          "detail": "function read_lines(path as Text) as List[Any]",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "size",
+          "kind": "function",
+          "detail": "function size(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "mtime",
+          "kind": "function",
+          "detail": "function mtime(path as Text) as Int",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "copy",
+          "kind": "function",
+          "detail": "function copy(src as Text, dest as Text) as Void",
+          "params": [
+            {
+              "name": "src",
+              "type": "Text"
+            },
+            {
+              "name": "dest",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "move",
+          "kind": "function",
+          "detail": "function move(src as Text, dest as Text) as Void",
+          "params": [
+            {
+              "name": "src",
+              "type": "Text"
+            },
+            {
+              "name": "dest",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "rmdir",
+          "kind": "function",
+          "detail": "function rmdir(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "remove_all",
+          "kind": "function",
+          "detail": "function remove_all(path as Text) as Void",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "join",
+          "kind": "function",
+          "detail": "function join(a as Text, b as Text) as Text",
+          "params": [
+            {
+              "name": "a",
+              "type": "Text"
+            },
+            {
+              "name": "b",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "normalize",
+          "kind": "function",
+          "detail": "function normalize(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "temp_file",
+          "kind": "function",
+          "detail": "function temp_file() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "temp_dir",
+          "kind": "function",
+          "detail": "function temp_dir() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "cwd",
+          "kind": "function",
+          "detail": "function cwd() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "is_symlink",
+          "kind": "function",
+          "detail": "function is_symlink(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "env",
+          "kind": "function",
+          "detail": "function env(name as Text) as Text",
+          "params": [
+            {
+              "name": "name",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "set_env",
+          "kind": "function",
+          "detail": "function set_env(name as Text, value as Text) as Void",
+          "params": [
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "value",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "env_or",
+          "kind": "function",
+          "detail": "function env_or(name as Text, fallback as Text) as Text",
+          "params": [
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "fallback",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "lock",
+          "kind": "function",
+          "detail": "function lock(path as Text, timeout_ms as Int) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "unlock",
+          "kind": "function",
+          "detail": "function unlock(path as Text) as Bool",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        }
+      ],
+      "doc": "Filesystem module: reading, writing and inspecting files.\nAll paths are Text; directories are plain paths (no path objects yet)."
+    },
+    {
+      "name": "HTTP",
+      "bundled": "lib/HTTP.por",
+      "symbols": [
+        {
+          "name": "http_request",
+          "kind": "native",
+          "detail": "native http_request(method as Text, url as Text, headers as Map[Any,Any], body as Text, timeout_ms as Int) as Map[Any,Any]",
+          "doc": "HTTP module: HTTP client (spec 12.9).\n\nhttp(s) URLs are fetched with the system curl binary (no shell - the\nURL and headers are passed as an argv vector); file:// URLs and plain\npaths are read directly. Only http://, https:// and file:// are\naccepted - any other scheme faults instead of being read as a path.\nRedirects are followed. timeout_ms is rounded up to whole seconds for\nhttp(s) (curl granularity) and 0 means the library default (30s).",
+          "params": [
+            {
+              "name": "method",
+              "type": "Text"
+            },
+            {
+              "name": "url",
+              "type": "Text"
+            },
+            {
+              "name": "headers",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "body",
+              "type": "Text"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "get",
+          "kind": "function",
+          "detail": "function get(url as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "url",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "post",
+          "kind": "function",
+          "detail": "function post(url as Text, body as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "url",
+              "type": "Text"
+            },
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "put",
+          "kind": "function",
+          "detail": "function put(url as Text, body as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "url",
+              "type": "Text"
+            },
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "delete",
+          "kind": "function",
+          "detail": "function delete(url as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "url",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        }
+      ],
+      "doc": "HTTP module: HTTP client (spec 12.9).\n\nhttp(s) URLs are fetched with the system curl binary (no shell - the\nURL and headers are passed as an argv vector); file:// URLs and plain\npaths are read directly. Only http://, https:// and file:// are\naccepted - any other scheme faults instead of being read as a path.\nRedirects are followed. timeout_ms is rounded up to whole seconds for\nhttp(s) (curl granularity) and 0 means the library default (30s)."
+    },
+    {
+      "name": "IO",
+      "bundled": "lib/IO.por",
+      "symbols": [
+        {
+          "name": "read_line",
+          "kind": "native",
+          "detail": "native read_line() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "exit",
+          "kind": "native",
+          "detail": "native exit(code as Int) as Void",
+          "params": [
+            {
+              "name": "code",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "line",
+          "kind": "function",
+          "detail": "function line() as Text",
+          "params": [],
+          "ret": "Text"
+        },
+        {
+          "name": "die",
+          "kind": "function",
+          "detail": "function die(msg as Text) as Void",
+          "params": [
+            {
+              "name": "msg",
+              "type": "Text"
+            }
+          ],
+          "ret": "Void"
+        }
+      ],
+      "doc": "IO module: console input and program termination."
+    },
+    {
+      "name": "JSON",
+      "bundled": "lib/JSON.por",
+      "symbols": [
+        {
+          "name": "json_parse",
+          "kind": "native",
+          "detail": "native json_parse(text as Text) as Any",
+          "doc": "JSON module: parse and serialize JSON values (spec 12.8).\n\nparse(text)          Text -> Any; faults with kind \"json\" on invalid\n                     input (depth-limited, UTF-8 + surrogate aware).\nstringify(value)     Any -> Text; faults with kind \"json\" when the\n                     value is not representable (functions, errors,\n                     modules) or nested deeper than 64 levels.\nstringify_pretty     same, 2-space indented.\nvalid(text)          Text -> Bool; never faults on Text input.\n\nNumbers: integral JSON numbers within +/-9e15 become Int, everything\nelse Num. Objects become Map values; read them dynamically\n(d[\"key\"] yields Any) or narrow with Conversion.expect_map /\nexpect_list / expect_int and friends.",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "json_stringify",
+          "kind": "native",
+          "detail": "native json_stringify(value as Any) as Text",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "json_stringify_pretty",
+          "kind": "native",
+          "detail": "native json_stringify_pretty(value as Any) as Text",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "json_valid",
+          "kind": "native",
+          "detail": "native json_valid(text as Text) as Bool",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "parse",
+          "kind": "function",
+          "detail": "function parse(text as Text) as Any",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "stringify",
+          "kind": "function",
+          "detail": "function stringify(value as Any) as Text",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "stringify_pretty",
+          "kind": "function",
+          "detail": "function stringify_pretty(value as Any) as Text",
+          "params": [
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "valid",
+          "kind": "function",
+          "detail": "function valid(text as Text) as Bool",
+          "params": [
+            {
+              "name": "text",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        }
+      ],
+      "doc": "JSON module: parse and serialize JSON values (spec 12.8).\n\nparse(text)          Text -> Any; faults with kind \"json\" on invalid\n                     input (depth-limited, UTF-8 + surrogate aware).\nstringify(value)     Any -> Text; faults with kind \"json\" when the\n                     value is not representable (functions, errors,\n                     modules) or nested deeper than 64 levels.\nstringify_pretty     same, 2-space indented.\nvalid(text)          Text -> Bool; never faults on Text input.\n\nNumbers: integral JSON numbers within +/-9e15 become Int, everything\nelse Num. Objects become Map values; read them dynamically\n(d[\"key\"] yields Any) or narrow with Conversion.expect_map /\nexpect_list / expect_int and friends."
+    },
+    {
+      "name": "Math",
+      "bundled": "lib/Math.por",
+      "symbols": [
+        {
+          "name": "sqrt",
+          "kind": "native",
+          "detail": "native sqrt(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "sin",
+          "kind": "native",
+          "detail": "native sin(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "cos",
+          "kind": "native",
+          "detail": "native cos(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "tan",
+          "kind": "native",
+          "detail": "native tan(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "exp",
+          "kind": "native",
+          "detail": "native exp(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "log",
+          "kind": "native",
+          "detail": "native log(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "pow",
+          "kind": "native",
+          "detail": "native pow(x as Num, y as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            },
+            {
+              "name": "y",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "atan2",
+          "kind": "native",
+          "detail": "native atan2(y as Num, x as Num) as Num",
+          "params": [
+            {
+              "name": "y",
+              "type": "Num"
+            },
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "abs_num",
+          "kind": "native",
+          "detail": "native abs_num(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "iabs",
+          "kind": "native",
+          "detail": "native iabs(x as Int) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "floor",
+          "kind": "native",
+          "detail": "native floor(x as Num) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "ceil",
+          "kind": "native",
+          "detail": "native ceil(x as Num) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "round",
+          "kind": "native",
+          "detail": "native round(x as Num) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "trunc",
+          "kind": "native",
+          "detail": "native trunc(x as Num) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "min_num",
+          "kind": "native",
+          "detail": "native min_num(a as Num, b as Num) as Num",
+          "params": [
+            {
+              "name": "a",
+              "type": "Num"
+            },
+            {
+              "name": "b",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "max_num",
+          "kind": "native",
+          "detail": "native max_num(a as Num, b as Num) as Num",
+          "params": [
+            {
+              "name": "a",
+              "type": "Num"
+            },
+            {
+              "name": "b",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "PI",
+          "kind": "variable",
+          "detail": "fix PI"
+        },
+        {
+          "name": "E",
+          "kind": "variable",
+          "detail": "fix E"
+        },
+        {
+          "name": "abs",
+          "kind": "function",
+          "detail": "function abs(x as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "min",
+          "kind": "function",
+          "detail": "function min(a as Num, b as Num) as Num",
+          "params": [
+            {
+              "name": "a",
+              "type": "Num"
+            },
+            {
+              "name": "b",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "max",
+          "kind": "function",
+          "detail": "function max(a as Num, b as Num) as Num",
+          "params": [
+            {
+              "name": "a",
+              "type": "Num"
+            },
+            {
+              "name": "b",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "clamp",
+          "kind": "function",
+          "detail": "function clamp(x as Num, lo as Num, hi as Num) as Num",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            },
+            {
+              "name": "lo",
+              "type": "Num"
+            },
+            {
+              "name": "hi",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        },
+        {
+          "name": "sign",
+          "kind": "function",
+          "detail": "function sign(x as Num) as Int",
+          "params": [
+            {
+              "name": "x",
+              "type": "Num"
+            }
+          ],
+          "ret": "Int"
+        }
+      ],
+      "doc": "Math module: powers, trigonometry, rounding and comparisons.\nFunctions declared `native` are provided by the POORIA runtime;\neverything below is ordinary POORIA code."
+    },
+    {
+      "name": "Net",
+      "bundled": "lib/Net.por",
+      "symbols": [
+        {
+          "name": "tcp_listen",
+          "kind": "native",
+          "detail": "native tcp_listen(host as Text, port as Int, backlog as Int) as Int",
+          "doc": "Net module: blocking TCP sockets (spec 12.9).\n\nSockets are Int handles. Every operation is blocking with an explicit\ntimeout in milliseconds (timeout_ms <= 0 waits indefinitely); errors\nraise catchable faults with kind \"net\". Handles are validated by the\nOS on every call - using a closed handle faults instead of touching\nan unrelated descriptor. These are synchronous primitives: a program\ncannot both serve and talk on the same thread (see ASYNC_RUNTIME for\nthe staged foundation).",
+          "params": [
+            {
+              "name": "host",
+              "type": "Text"
+            },
+            {
+              "name": "port",
+              "type": "Int"
+            },
+            {
+              "name": "backlog",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "tcp_connect",
+          "kind": "native",
+          "detail": "native tcp_connect(host as Text, port as Int, timeout_ms as Int) as Int",
+          "params": [
+            {
+              "name": "host",
+              "type": "Text"
+            },
+            {
+              "name": "port",
+              "type": "Int"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "tcp_accept",
+          "kind": "native",
+          "detail": "native tcp_accept(server as Int, timeout_ms as Int) as Int",
+          "params": [
+            {
+              "name": "server",
+              "type": "Int"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "tcp_send",
+          "kind": "native",
+          "detail": "native tcp_send(sock as Int, data as Text) as Int",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            },
+            {
+              "name": "data",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "tcp_recv",
+          "kind": "native",
+          "detail": "native tcp_recv(sock as Int, max_bytes as Int, timeout_ms as Int) as Text",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            },
+            {
+              "name": "max_bytes",
+              "type": "Int"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "tcp_close",
+          "kind": "native",
+          "detail": "native tcp_close(sock as Int) as Bool",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "tcp_set_timeout",
+          "kind": "native",
+          "detail": "native tcp_set_timeout(sock as Int, timeout_ms as Int) as Bool",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            },
+            {
+              "name": "timeout_ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "tcp_local_port",
+          "kind": "native",
+          "detail": "native tcp_local_port(sock as Int) as Int",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        }
+      ],
+      "doc": "Net module: blocking TCP sockets (spec 12.9).\n\nSockets are Int handles. Every operation is blocking with an explicit\ntimeout in milliseconds (timeout_ms <= 0 waits indefinitely); errors\nraise catchable faults with kind \"net\". Handles are validated by the\nOS on every call - using a closed handle faults instead of touching\nan unrelated descriptor. These are synchronous primitives: a program\ncannot both serve and talk on the same thread (see ASYNC_RUNTIME for\nthe staged foundation)."
+    },
+    {
+      "name": "Strings",
+      "bundled": "lib/Strings.por",
+      "symbols": [
+        {
+          "name": "str_length",
+          "kind": "native",
+          "detail": "native str_length(t as Text) as Int",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "str_slice",
+          "kind": "native",
+          "detail": "native str_slice(t as Text, start as Int, stop as Int) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "start",
+              "type": "Int"
+            },
+            {
+              "name": "stop",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_find",
+          "kind": "native",
+          "detail": "native str_find(haystack as Text, needle as Text) as Int",
+          "params": [
+            {
+              "name": "haystack",
+              "type": "Text"
+            },
+            {
+              "name": "needle",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "str_replace",
+          "kind": "native",
+          "detail": "native str_replace(t as Text, old as Text, new as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "old",
+              "type": "Text"
+            },
+            {
+              "name": "new",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_split",
+          "kind": "native",
+          "detail": "native str_split(t as Text, sep as Text) as List[Any]",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "sep",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "str_upper",
+          "kind": "native",
+          "detail": "native str_upper(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_lower",
+          "kind": "native",
+          "detail": "native str_lower(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_trim",
+          "kind": "native",
+          "detail": "native str_trim(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_starts_with",
+          "kind": "native",
+          "detail": "native str_starts_with(t as Text, prefix as Text) as Bool",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "prefix",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "str_ends_with",
+          "kind": "native",
+          "detail": "native str_ends_with(t as Text, suffix as Text) as Bool",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "suffix",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "str_join",
+          "kind": "native",
+          "detail": "native str_join(parts as List[Any], sep as Text) as Text",
+          "params": [
+            {
+              "name": "parts",
+              "type": "List[Any]"
+            },
+            {
+              "name": "sep",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "str_repeat",
+          "kind": "native",
+          "detail": "native str_repeat(t as Text, n as Int) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "n",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "chr",
+          "kind": "native",
+          "detail": "native chr(code as Int) as Text",
+          "params": [
+            {
+              "name": "code",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "ord",
+          "kind": "native",
+          "detail": "native ord(t as Text) as Int",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "length",
+          "kind": "function",
+          "detail": "function length(t as Text) as Int",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "slice",
+          "kind": "function",
+          "detail": "function slice(t as Text, start as Int, stop as Int) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "start",
+              "type": "Int"
+            },
+            {
+              "name": "stop",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "find",
+          "kind": "function",
+          "detail": "function find(haystack as Text, needle as Text) as Int",
+          "params": [
+            {
+              "name": "haystack",
+              "type": "Text"
+            },
+            {
+              "name": "needle",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "contains",
+          "kind": "function",
+          "detail": "function contains(t as Text, sub as Text) as Bool",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "sub",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "replace",
+          "kind": "function",
+          "detail": "function replace(t as Text, old as Text, new as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "old",
+              "type": "Text"
+            },
+            {
+              "name": "new",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "split",
+          "kind": "function",
+          "detail": "function split(t as Text, sep as Text) as List[Any]",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "sep",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "upper",
+          "kind": "function",
+          "detail": "function upper(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "lower",
+          "kind": "function",
+          "detail": "function lower(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "trim",
+          "kind": "function",
+          "detail": "function trim(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "starts_with",
+          "kind": "function",
+          "detail": "function starts_with(t as Text, prefix as Text) as Bool",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "prefix",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "ends_with",
+          "kind": "function",
+          "detail": "function ends_with(t as Text, suffix as Text) as Bool",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "suffix",
+              "type": "Text"
+            }
+          ],
+          "ret": "Bool"
+        },
+        {
+          "name": "join",
+          "kind": "function",
+          "detail": "function join(parts as List[Any], sep as Text) as Text",
+          "params": [
+            {
+              "name": "parts",
+              "type": "List[Any]"
+            },
+            {
+              "name": "sep",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "repeat",
+          "kind": "function",
+          "detail": "function repeat(t as Text, n as Int) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "n",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "reverse",
+          "kind": "function",
+          "detail": "function reverse(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "capitalize",
+          "kind": "function",
+          "detail": "function capitalize(t as Text) as Text",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "count",
+          "kind": "function",
+          "detail": "function count(t as Text, sub as Text) as Int",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            },
+            {
+              "name": "sub",
+              "type": "Text"
+            }
+          ],
+          "ret": "Int"
+        }
+      ],
+      "doc": "Strings module: inspection, slicing and transformation.\nAll functions work on UTF-8 text; indices are code point indices."
+    },
+    {
+      "name": "Time",
+      "bundled": "lib/Time.por",
+      "symbols": [
+        {
+          "name": "now_ms",
+          "kind": "native",
+          "detail": "native now_ms() as Int",
+          "params": [],
+          "ret": "Int"
+        },
+        {
+          "name": "clock_s",
+          "kind": "native",
+          "detail": "native clock_s() as Num",
+          "params": [],
+          "ret": "Num"
+        },
+        {
+          "name": "sleep_ms",
+          "kind": "native",
+          "detail": "native sleep_ms(ms as Int) as Void",
+          "params": [
+            {
+              "name": "ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "date_map",
+          "kind": "native",
+          "detail": "native date_map() as Map[Any,Any]",
+          "params": [],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "now",
+          "kind": "function",
+          "detail": "function now() as Int",
+          "params": [],
+          "ret": "Int"
+        },
+        {
+          "name": "clock",
+          "kind": "function",
+          "detail": "function clock() as Num",
+          "params": [],
+          "ret": "Num"
+        },
+        {
+          "name": "sleep",
+          "kind": "function",
+          "detail": "function sleep(ms as Int) as Void",
+          "params": [
+            {
+              "name": "ms",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "date",
+          "kind": "function",
+          "detail": "function date() as Map[Any,Any]",
+          "doc": "A map of the local date and time:\nyear, month (1-12), day, hour, minute, second, weekday (0 = Sunday).",
+          "params": [],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "elapsed",
+          "kind": "function",
+          "detail": "function elapsed(start as Num) as Num",
+          "doc": "Seconds elapsed since a reading of Time.clock().",
+          "params": [
+            {
+              "name": "start",
+              "type": "Num"
+            }
+          ],
+          "ret": "Num"
+        }
+      ],
+      "doc": "Time module: wall clock, monotonic clock and sleeping."
+    },
+    {
+      "name": "Web",
+      "bundled": "lib/Web.por",
+      "symbols": [
+        {
+          "name": "Request",
+          "kind": "record",
+          "detail": "type Request",
+          "fields": [
+            {
+              "name": "method",
+              "type": "Text"
+            },
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "query",
+              "type": "Map[Text"
+            },
+            {
+              "name": "Text",
+              "type": "]"
+            },
+            {
+              "name": "params",
+              "type": "Map[Text"
+            },
+            {
+              "name": "Text",
+              "type": "]"
+            },
+            {
+              "name": "headers",
+              "type": "Map[Text"
+            },
+            {
+              "name": "Text",
+              "type": "]"
+            },
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "name": "app",
+          "kind": "function",
+          "detail": "function app() as Map[Any,Any]",
+          "params": [],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "hex_digit",
+          "kind": "function",
+          "detail": "function hex_digit(b as Int) as Int",
+          "params": [
+            {
+              "name": "b",
+              "type": "Int"
+            }
+          ],
+          "ret": "Int"
+        },
+        {
+          "name": "percent_decode",
+          "kind": "function",
+          "detail": "function percent_decode(t as Text) as Text",
+          "doc": "Decode %XX sequences byte-wise (binary-safe); '+' is NOT a space\nhere (paths keep literal plus; use parse_query for query strings).",
+          "params": [
+            {
+              "name": "t",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "parse_query",
+          "kind": "function",
+          "detail": "function parse_query(q as Text) as Map[Text,Text]",
+          "doc": "Parse \"a=1&b=two\" into a map; percent-decodes keys and values,\n'+' becomes space, duplicate keys keep the LAST value.",
+          "params": [
+            {
+              "name": "q",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Text,Text]"
+        },
+        {
+          "name": "split_path",
+          "kind": "function",
+          "detail": "function split_path(p as Text) as List[Any]",
+          "doc": "Split a path into non-empty segments (\"\" -> []).",
+          "params": [
+            {
+              "name": "p",
+              "type": "Text"
+            }
+          ],
+          "ret": "List[Any]"
+        },
+        {
+          "name": "parse_request",
+          "kind": "function",
+          "detail": "function parse_request(raw as Text) as Map[Any,Any]",
+          "doc": "Parse a complete raw HTTP/1.x request. Returns a map with\n\"ok\" (Bool); on failure \"error\" (Text). On success: \"method\",\n\"path\" (percent-decoded), \"query\" (raw), \"version\", \"headers\"\n(lowercase names) and \"body\" (trimmed to Content-Length).",
+          "params": [
+            {
+              "name": "raw",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "route",
+          "kind": "function",
+          "detail": "function route(a as Map[Any,Any], method as Text, pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "method",
+              "type": "Text"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "get",
+          "kind": "function",
+          "detail": "function get(a as Map[Any,Any], pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "post",
+          "kind": "function",
+          "detail": "function post(a as Map[Any,Any], pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "put",
+          "kind": "function",
+          "detail": "function put(a as Map[Any,Any], pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "patch",
+          "kind": "function",
+          "detail": "function patch(a as Map[Any,Any], pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "del",
+          "kind": "function",
+          "detail": "function del(a as Map[Any,Any], pattern as Text, handler as Func) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "pattern",
+              "type": "Text"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "middleware",
+          "kind": "function",
+          "detail": "function middleware(a as Map[Any,Any], mw as Func) as Map[Any,Any]",
+          "doc": "Register a middleware: mw(req, next) -> response map. Middlewares\nrun in registration order around the matched route handler.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "mw",
+              "type": "Func"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "mount_static",
+          "kind": "function",
+          "detail": "function mount_static(a as Map[Any,Any], prefix as Text, dir as Text) as Map[Any,Any]",
+          "doc": "Serve files under prefix from dir. Guarded against \"..\" escapes;\ndirectory requests look for index.html; unknown types get\napplication/octet-stream.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "prefix",
+              "type": "Text"
+            },
+            {
+              "name": "dir",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "match_route",
+          "kind": "function",
+          "detail": "function match_route(a as Map[Any,Any], path as Text, method as Text) as Map[Any,Any]",
+          "doc": "Find a route for path+method. Exact method matches win; otherwise\nthe first PATH match is reported with \"allow\" (for 405). Returns\n{} when no route matches the path at all.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "path",
+              "type": "Text"
+            },
+            {
+              "name": "method",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "response",
+          "kind": "function",
+          "detail": "function response(status as Int, body as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "status",
+              "type": "Int"
+            },
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "text",
+          "kind": "function",
+          "detail": "function text(body as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "html",
+          "kind": "function",
+          "detail": "function html(body as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "body",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "json",
+          "kind": "function",
+          "detail": "function json(status as Int, value as Any) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "status",
+              "type": "Int"
+            },
+            {
+              "name": "value",
+              "type": "Any"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "redirect",
+          "kind": "function",
+          "detail": "function redirect(location as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "location",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "not_found",
+          "kind": "function",
+          "detail": "function not_found() as Map[Any,Any]",
+          "params": [],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "bad_request",
+          "kind": "function",
+          "detail": "function bad_request(msg as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "msg",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "internal_error",
+          "kind": "function",
+          "detail": "function internal_error(msg as Text) as Map[Any,Any]",
+          "params": [
+            {
+              "name": "msg",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "add_header",
+          "kind": "function",
+          "detail": "function add_header(resp as Map[Any,Any], name as Text, value as Text) as Map[Any,Any]",
+          "doc": "Attach a header to a response (mutates and returns it).",
+          "params": [
+            {
+              "name": "resp",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "value",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "cors",
+          "kind": "function",
+          "detail": "function cors(origin as Text) as Func",
+          "doc": "CORS middleware factory. origin \"\" or \"*\" allows any origin.\nAnswers OPTIONS preflights directly; adds headers otherwise.",
+          "params": [
+            {
+              "name": "origin",
+              "type": "Text"
+            }
+          ],
+          "ret": "Func"
+        },
+        {
+          "name": "json_body",
+          "kind": "function",
+          "detail": "function json_body(req as Request) as Any",
+          "doc": "Parse the request body as JSON (faults with kind json on invalid\ninput - catch it with attempt/rescue).",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "Any"
+        },
+        {
+          "name": "query_get",
+          "kind": "function",
+          "detail": "function query_get(req as Request, name as Text, fallback as Text) as Text",
+          "doc": "Query lookup with a fallback (missing keys never fault here).",
+          "params": [
+            {
+              "name": "req",
+              "type": "Request"
+            },
+            {
+              "name": "name",
+              "type": "Text"
+            },
+            {
+              "name": "fallback",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "content_type",
+          "kind": "function",
+          "detail": "function content_type(path as Text) as Text",
+          "params": [
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "static_file",
+          "kind": "function",
+          "detail": "function static_file(a as Map[Any,Any], path as Text) as Map[Any,Any]",
+          "doc": "Serve a static file if any mount covers the path. Returns {} when\nno mount matches (caller falls through to routes/404).",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "path",
+              "type": "Text"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "read_request",
+          "kind": "function",
+          "detail": "function read_request(sock as Int, max_header as Int, max_body as Int) as Map[Any,Any]",
+          "doc": "Read one full request from the socket. Returns {\"ok\": Bool,\n\"error\": Text, \"raw\": Text}; raw accumulates what arrived.",
+          "params": [
+            {
+              "name": "sock",
+              "type": "Int"
+            },
+            {
+              "name": "max_header",
+              "type": "Int"
+            },
+            {
+              "name": "max_body",
+              "type": "Int"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "to_request",
+          "kind": "function",
+          "detail": "function to_request(parsed as Map[Any,Any]) as Request",
+          "doc": "Build a typed Request from a successful parse_request result.",
+          "params": [
+            {
+              "name": "parsed",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "Request"
+        },
+        {
+          "name": "run_chain",
+          "kind": "function",
+          "detail": "function run_chain(mws as List[Any], i as Int, handler as Func, req as Request) as Map[Any,Any]",
+          "doc": "Run the middleware chain around the route handler.",
+          "params": [
+            {
+              "name": "mws",
+              "type": "List[Any]"
+            },
+            {
+              "name": "i",
+              "type": "Int"
+            },
+            {
+              "name": "handler",
+              "type": "Func"
+            },
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "reason",
+          "kind": "function",
+          "detail": "function reason(status as Int) as Text",
+          "params": [
+            {
+              "name": "status",
+              "type": "Int"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "format_response",
+          "kind": "function",
+          "detail": "function format_response(resp as Map[Any,Any]) as Text",
+          "params": [
+            {
+              "name": "resp",
+              "type": "Map[Any,Any]"
+            }
+          ],
+          "ret": "Text"
+        },
+        {
+          "name": "dispatch",
+          "kind": "function",
+          "detail": "function dispatch(a as Map[Any,Any], req as Request) as Map[Any,Any]",
+          "doc": "Dispatch one parsed request: middleware chain + route, else static,\nelse 404/405.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "req",
+              "type": "Request"
+            }
+          ],
+          "ret": "Map[Any,Any]"
+        },
+        {
+          "name": "handle_conn",
+          "kind": "function",
+          "detail": "function handle_conn(a as Map[Any,Any], sock as Int) as Void",
+          "doc": "Handle one accepted connection end to end; never throws.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "sock",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        },
+        {
+          "name": "serve",
+          "kind": "function",
+          "detail": "function serve(a as Map[Any,Any], host as Text, port as Int) as Void",
+          "doc": "Block and serve requests forever. Prints the bound address (with\nthe actual port when port is 0) on the first line.",
+          "params": [
+            {
+              "name": "a",
+              "type": "Map[Any,Any]"
+            },
+            {
+              "name": "host",
+              "type": "Text"
+            },
+            {
+              "name": "port",
+              "type": "Int"
+            }
+          ],
+          "ret": "Void"
+        }
+      ],
+      "doc": "Web module: HTTP/1.1 server framework built on Net sockets.\n\nA Web app is a plain Map created with Web.app() that holds routes,\nmiddleware, static mounts and config. Handlers receive a typed\nRequest record and return a response map built with the helpers\n(response/text/html/json/redirect/...). serve() blocks and serves\none request per connection (Connection: close) - a deliberately\nsimple, debuggable model for services and internal tools.\n\nLimits and honest platform notes:\n- header block <= config \"max_header\" (default 16 KiB) else 431;\n  body <= config \"max_body\" (default 1 MiB) else 413; slow clients\n  get 408 after the per-read timeout.\n- Content-Length and byte accounting use BYTES (Text is UTF-8).\n- routing matches percent-DECODED path segments; a literal %2F\n  inside a segment stays inside that segment (documented limit).\n- no TLS in 0.1: terminate TLS at a reverse proxy in front of\n  serve(). No keep-alive/pipelining: every response closes.\n- headers are parsed case-insensitively (stored lowercase).\n- one process serves requests sequentially; it is not a\n  high-concurrency server. Suitable for tools, dashboards, APIs\n  on localhost/trusted networks."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+vendor/pooria-language/por
+vendor/pooria-language/tests/unit
+vendor/pooria-language/tests/pkg
+vendor/pooria-language/src/stdlib_gen.c
+vendor/pooria-language/src/stdlib_gen.h

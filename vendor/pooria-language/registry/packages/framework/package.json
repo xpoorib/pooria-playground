@@ -1,0 +1,14 @@
+{
+  "name": "framework",
+  "description": "POORIA application framework: typed config, application wiring, security headers, schema resources, auth helpers - built on Web/API.",
+  "keywords": [
+    "pooria",
+    "framework"
+  ],
+  "homepage": "https://github.com/xpoorib/pooria-framework",
+  "repository": "https://github.com/xpoorib/pooria-framework",
+  "latest": "0.1.0",
+  "versions": [
+    "0.1.0"
+  ]
+}

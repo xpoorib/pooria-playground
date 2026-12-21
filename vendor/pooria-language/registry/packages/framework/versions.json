@@ -1,0 +1,14 @@
+{
+  "name": "framework",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "888408f44c9eb471da87132d37f0b1e6bb9d68e82fd353ece6cfa4cf826c2bd6",
+      "url": "https://raw.githubusercontent.com/xpoorib/pooria-language/main/registry/releases/framework/framework-0.1.0.ppkg",
+      "repository": "https://github.com/xpoorib/pooria-framework",
+      "pooria": ">=0.1.0",
+      "released": "2026-12-20T17:42:39Z",
+      "yanked": false
+    }
+  ]
+}

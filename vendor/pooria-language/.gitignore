@@ -1,0 +1,22 @@
+por
+tests/unit
+src/stdlib_gen.c
+*.o
+*.pbc
+!fuzz/corpus/pbc/*.pbc
+vscode/node_modules/
+vscode/out/
+vscode/*.vsix
+tests/pkg
+bench/.target.por
+
+# fuzzing
+fuzz/pfuzz
+fuzz/pfuzz-asan
+fuzz/build/
+fuzz/.current
+fuzz/.log.*
+
+# runtime temp directories (fs_temp_dir) must never be committed
+pooria-tmp-*/
+**/pooria-tmp-*/
