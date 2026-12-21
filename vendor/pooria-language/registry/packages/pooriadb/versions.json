@@ -1,0 +1,14 @@
+{
+  "name": "pooriadb",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "43c9cd7c7ae68f2de1d2047a94ff7f0c485222cc30075f2f5a64bc0544ee12cb",
+      "url": "https://raw.githubusercontent.com/xpoorib/pooria-language/main/registry/releases/pooriadb/pooriadb-0.1.0.ppkg",
+      "repository": "https://github.com/xpoorib/pooria-db",
+      "pooria": ">=0.1.0",
+      "released": "2026-12-20T17:42:39Z",
+      "yanked": false
+    }
+  ]
+}

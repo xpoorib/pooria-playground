@@ -1,0 +1,14 @@
+{
+  "name": "ecosystem",
+  "description": "POORIA ecosystem SDK: extended stdlib sources (Crypto, Async, UI, System), native API, toolchain sources.",
+  "keywords": [
+    "pooria",
+    "sdk"
+  ],
+  "homepage": "https://github.com/xpoorib/pooria-ecosystem",
+  "repository": "https://github.com/xpoorib/pooria-ecosystem",
+  "latest": "0.1.0",
+  "versions": [
+    "0.1.0"
+  ]
+}

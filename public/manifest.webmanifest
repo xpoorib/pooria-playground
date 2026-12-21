@@ -1,0 +1,11 @@
+{
+  "name": "POORIA Playground",
+  "short_name": "POORIA",
+  "description": "Official offline-first browser playground for the POORIA programming language.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171919",
+  "theme_color": "#191b1b",
+  "icons": []
+}

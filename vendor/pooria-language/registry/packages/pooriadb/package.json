@@ -1,0 +1,14 @@
+{
+  "name": "pooriadb",
+  "description": "PooriaDB adapter: native SQL engine (B+ trees, WAL, transactions) with a thin POORIA binding.",
+  "keywords": [
+    "pooria",
+    "database"
+  ],
+  "homepage": "https://github.com/xpoorib/pooria-db",
+  "repository": "https://github.com/xpoorib/pooria-db",
+  "latest": "0.1.0",
+  "versions": [
+    "0.1.0"
+  ]
+}

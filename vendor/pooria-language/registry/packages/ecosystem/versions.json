@@ -1,0 +1,14 @@
+{
+  "name": "ecosystem",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "7d21caf3ff572d7bc7692490342539946a0842ffe91357a58cdb5a44adfe9ea0",
+      "url": "https://raw.githubusercontent.com/xpoorib/pooria-language/main/registry/releases/ecosystem/ecosystem-0.1.0.ppkg",
+      "repository": "https://github.com/xpoorib/pooria-ecosystem",
+      "pooria": ">=0.1.0",
+      "released": "2026-12-20T17:42:39Z",
+      "yanked": false
+    }
+  ]
+}

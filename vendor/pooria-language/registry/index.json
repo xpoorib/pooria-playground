@@ -1,0 +1,40 @@
+{
+  "registryVersion": 1,
+  "name": "pooria-packages",
+  "updated": "2026-12-20T17:42:39Z",
+  "packages": [
+    {
+      "name": "framework",
+      "description": "POORIA application framework: typed config, application wiring, security headers, schema resources, auth helpers - built on Web/API.",
+      "keywords": [
+        "pooria"
+      ],
+      "latest": "0.1.0",
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "pooriadb",
+      "description": "PooriaDB adapter: native SQL engine (B+ trees, WAL, transactions) with a thin POORIA binding.",
+      "keywords": [
+        "pooria"
+      ],
+      "latest": "0.1.0",
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "ecosystem",
+      "description": "POORIA ecosystem SDK: extended stdlib sources (Crypto, Async, UI, System), native API, toolchain sources.",
+      "keywords": [
+        "pooria"
+      ],
+      "latest": "0.1.0",
+      "versions": [
+        "0.1.0"
+      ]
+    }
+  ]
+}
