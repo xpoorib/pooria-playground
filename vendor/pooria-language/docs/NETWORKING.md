@@ -1,8 +1,8 @@
 # Networking (stdlib)
 
 **Status: Implemented** (TCP + HTTP client). Spec:
-`docs/language-spec.md` §12.9. Implementation: `lib/Net.por`,
-`lib/HTTP.por`, `src/net.c`, `src/http.c`, natives in
+`docs/language-spec.md` §12.9. Implementation: `lib/Net.pooria`,
+`lib/HTTP.pooria`, `src/net.c`, `src/http.c`, natives in
 `src/natives.c`. Trust boundaries: root `SECURITY.md`.
 
 ## TCP API

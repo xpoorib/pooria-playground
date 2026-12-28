@@ -12,7 +12,7 @@ concurrency in POORIA as of branch `arena/e7904d41-pooria-language`
   the process.
 - **Sequential servers are possible.** A POORIA program can
   `tcp_listen`, then loop `tcp_accept` → handle → `tcp_close`, as the
-  framework PoC does (`examples/framework-readiness/app.por`, raw
+  framework PoC does (`examples/framework-readiness/app.pooria`, raw
   `Net.tcp_*` because there is **no exec native** — the program
   cannot hand off to a subprocess either).
 - **The VM is single-threaded.** One program, one thread of control;

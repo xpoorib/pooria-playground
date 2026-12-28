@@ -51,16 +51,16 @@ objects, message/kind strings, raise paths).
 | bytecode verifier | **tested** | structural + jump + stack dataflow; 3 new rules (capture count, init upvalues, frame bounds); negative `.pbc` battery + fuzz `pbc` target |
 | VM execution | **tested** | overflow/div-zero/bounds/stack faults graceful; cycle-safe printing (depth 64) |
 | garbage collector | **tested** | **fixed 2026-12-14**: previously never freed (G-1); now iterative mark + exact accounting; long-run probe 30M allocs under 400 MB passes |
-| stdlib (IO/Files/Strings/Collections/Conversion/Math/Time/JSON/Binary/Encoding/Net/HTTP + Web/API/DB) | **tested** | spec §12 tests; `lib/*.por` (15 modules, 366 symbols); integration json/files/net/http/binary/encoding checks |
+| stdlib (IO/Files/Strings/Collections/Conversion/Math/Time/JSON/Binary/Encoding/Net/HTTP + Web/API/DB) | **tested** | spec §12 tests; `lib/*.pooria` (15 modules, 366 symbols); integration json/files/net/http/binary/encoding checks |
 | binary I/O + byte buffers (spec §12.10/§12.11) | **tested** | handle lifecycle/use-after-close faults, seek/tell/truncate/sync, endian encode/decode, CRC-32, RFC 4648 base64 (strict), buffer ops; unit+integration+spec; ASan clean |
-| **Web framework** (`lib/Web.por`, spec §12.12) | **tested** | routing/`:params`/middleware/static/limits/405+Allow; spec §12.12 + `web-live-roundtrip` (bg server + real HTTP client) |
-| **REST API layer** (`lib/API.por`, spec §12.13) | **tested** | envelopes, body validation, `API.errors()` → 400/500; spec §12.13 |
-| **Database** (`lib/DB.por`, spec §12.14) | **tested** | pages/hash index/records v1/WAL recovery/transactions/`DB.keys`; cross-process lock (`Files.lock` on `path+".lock"`) + double-open guard; spec §12.14, `db-persist-*`, siblings regression |
+| **Web framework** (`lib/Web.pooria`, spec §12.12) | **tested** | routing/`:params`/middleware/static/limits/405+Allow; spec §12.12 + `web-live-roundtrip` (bg server + real HTTP client) |
+| **REST API layer** (`lib/API.pooria`, spec §12.13) | **tested** | envelopes, body validation, `API.errors()` → 400/500; spec §12.13 |
+| **Database** (`lib/DB.pooria`, spec §12.14) | **tested** | pages/hash index/records v1/WAL recovery/transactions/`DB.keys`; cross-process lock (`Files.lock` on `path+".lock"`) + double-open guard; spec §12.14, `db-persist-*`, siblings regression |
 | database-readiness proofs | **tested** | `examples/database-readiness/`: demo transcript asserted by integration; persist pair across processes |
 | **api-readiness example** (Web+API+DB) | **tested** | full CRUD lifecycle over HTTP with exact transcript (`api-crud`); type-checked by examples gate; dev-grade (no auth, loopback, single process) |
 | package manager | **mostly complete** | manifest/semver/lockfile/SHA-256/offline/local+remote registries; 149+69 tests; remote-registry policy = approval-gated |
 | `por` CLI: run/check/build/dis/repl/version/help/pkg | **tested** | integration + package suites |
-| `por test` | **tested** | recursive `*_test.por` discovery, per-file pass/fail with stage + timing, `--json`, `--verbose`; exit 0/1/2; integration suite |
+| `por test` | **tested** | recursive `*_test.pooria` discovery, per-file pass/fail with stage + timing, `--json`, `--verbose`; exit 0/1/2; integration suite |
 | `por fmt` | **tested** | AST printer, `#`-comments preserved, idempotent (`--check` = exit 1), syntax errors refuse (exit 2, file untouched); unit + integration suites |
 | `por lint` | **tested** | compiler diagnostics + CRLF/trailing-whitespace/tab hygiene + `por fmt` drift; exit 0/1/2; integration suite |
 | `por doc` | **tested** | signature-level Markdown (module comments, imports, function/native/type) to stdout or `-o`; integration suite |

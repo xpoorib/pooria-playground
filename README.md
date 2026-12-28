@@ -48,7 +48,7 @@ module Worker ── WASI Preview 1 shim ── preopened in-memory FS
                    C11 frontend → AST → semantic analysis → verified bytecode → POORIA VM
 ```
 
-`vendor/pooria-language/` is a source snapshot of `xpoorib/pooria-language` at commit `b52ee819d0db11346a1edef8ec707cb721896152`. `tools/build-engine.mjs` builds the compiler/VM sources that the upstream Makefile identifies as its core, embeds `lib/*.por`, and links a WASI Preview 1 command. The small browser adapter (`browser/web_main.c`) delegates compilation, diagnostics, formatting, and execution to the upstream APIs. `browser/host_stubs.c` and `browser/net_stubs.c` adapt only unavailable host services. The WASI-specific sections in `src/fs.c` account for wasi-libc's missing `mkstemp` and process-shared lock support.
+`vendor/pooria-language/` is a source snapshot of `xpoorib/pooria-language` at commit `b52ee819d0db11346a1edef8ec707cb721896152`. `tools/build-engine.mjs` builds the compiler/VM sources that the upstream Makefile identifies as its core, embeds `lib/*.pooria`, and links a WASI Preview 1 command. The small browser adapter (`browser/web_main.c`) delegates compilation, diagnostics, formatting, and execution to the upstream APIs. `browser/host_stubs.c` and `browser/net_stubs.c` adapt only unavailable host services. The WASI-specific sections in `src/fs.c` account for wasi-libc's missing `mkstemp` and process-shared lock support.
 
 Tests in `tests/browser-engine.test.mjs` execute the same POORIA programs using the native `por run` binary and the generated browser WASM under the WASI shim, then compare stdout, stderr, exit status, input handling, imports, and compiler diagnostics.
 

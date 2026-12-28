@@ -56,7 +56,7 @@ repository, not against documentation claims. Labels:
   `Any` (spec §12.8).
 - **Package integrity** — sha-256 lockfiles, offline replay,
   `por verify`.
-- **Testing** — `por test` runner (`*_test.por`, `--json`, exit 0/1/2),
+- **Testing** — `por test` runner (`*_test.pooria`, `--json`, exit 0/1/2),
   589-check unit suite, 93 integration checks, 75 spec cases, ASan+
   leak CI job.
 
@@ -111,7 +111,7 @@ repository, not against documentation claims. Labels:
 - Single-threaded GC; no task scheduler.
 - Bytecode version 1; changes require a version bump + migration.
 - MSVC unsupported (MSYS2 UCRT64 is the Windows target); no32-bit
-  targets; Linguist ignores `.por` (≤2000 files/yr cap).
+  targets; Linguist ignores `.pooria` (≤2000 files/yr cap).
 - HTTP server must be written in POORIA on top of `Net.tcp_*`
   (no `exec`, single-threaded accept loop is fine for readiness).
 

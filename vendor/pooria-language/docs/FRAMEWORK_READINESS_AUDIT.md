@@ -41,7 +41,7 @@ historical: where they disagree with this file, this file reflects
 | 8 | Records | Implemented | spec §5.4; PoC `examples/framework-readiness/` |
 | 9 | Modules / imports | Partial (F-9 bare-name) | multi-file PoC; `docs/UPGRADE_AUDIT.md` F-9 |
 | 10 | Generics | Implemented | spec §5.9 (erased, invariant); unit sema battery + integration `generics*` + spec §5.9 cases |
-| 11 | Stdlib: IO/Strings/Collections/Math/Time | Implemented | `lib/*.por` + unit/integration coverage |
+| 11 | Stdlib: IO/Strings/Collections/Math/Time | Implemented | `lib/*.pooria` + unit/integration coverage |
 | 12 | Stdlib: Files (+env) | Implemented | `6c00f3b`, spec §12.5, integration files-expansion |
 | 13 | Stdlib: Conversion | Implemented | `expect_*` ×7, spec §12.7 |
 | 14 | Stdlib: JSON | Implemented | `3f28f31`, spec §12.8, integration json-core |
@@ -58,7 +58,7 @@ historical: where they disagree with this file, this file reflects
 | 25 | CLI: dbg/lsp | Partial (honest stubs) | exit 2 with explanation, no fake behavior |
 | 26 | VS Code extension | Implemented | `vscode/` 89 tests; stdlib fixtures synced `6b02b96` |
 | 27 | Standalone LSP / DAP | Deferred | reuse TS server decision; documented |
-| 28 | Test framework (`por test`) | Implemented | `*_test.por`, `--json`, exit codes; spec tests |
+| 28 | Test framework (`por test`) | Implemented | `*_test.pooria`, `--json`, exit codes; spec tests |
 | 29 | Fuzzing | Experimental (bounded) | `fuzz/` smoke + CI libFuzzer job |
 | 30 | Coverage tooling | Missing | none in repo |
 | 31 | Docs suite | Partial | spec canonical; `SECURITY.md` `8b6e85a`; compatibility/CHANGELOG pending |
@@ -99,7 +99,7 @@ push, and the suite passes with leaks on (`make test-asan` rc=0).
 
 ### 9. Modules / imports — **Partial**
 
-Multi-file `use "relative/path".` (`.por` optional, top-level runs
+Multi-file `use "relative/path".` (`.pooria` optional, top-level runs
 once, cycles rejected, record types export) is implemented and
 exercised by the framework PoC (11 modules, `por check` OK).
 **Gap F-9**: bare-name imports are not confined to the project tree
@@ -182,7 +182,7 @@ publish (`publish.c`). `tests/package.sh` 69/69.
 
 ### 23–25. CLI — **Implemented / Partial**
 
-`run`, `build`, `check`, `test` (`*_test.por`, `-v`, `--json`,
+`run`, `build`, `check`, `test` (`*_test.pooria`, `-v`, `--json`,
 exit 0/1/2), `fmt` (`--check`, fmt∘fmt==fmt), `lint` (compiler
 diagnostics + CRLF/trailing-ws/tabs + fmt drift, exit 0/1/2), `doc`
 (signatures Markdown, stdout/`-o`), `clean` (recursive `*.pbc` only,
@@ -194,7 +194,7 @@ rule: the VS Code TypeScript server is the LSP).
 ### 26–27. Editor tooling — **Implemented / Deferred**
 
 VS Code extension: syntax, language configuration, prelude (exact
-8 names), stdlib autocomplete fixtures regenerated from `lib/*.por`
+8 names), stdlib autocomplete fixtures regenerated from `lib/*.pooria`
 (`npm test` 89 passing; CI job green at `6b02b96`). Standalone LSP
 and DAP are deferred by decision, not by neglect.
 

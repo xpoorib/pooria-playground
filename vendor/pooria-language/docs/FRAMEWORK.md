@@ -1,4 +1,4 @@
-# POORIA Web framework (`lib/Web.por`, spec §12.12)
+# POORIA Web framework (`lib/Web.pooria`, spec §12.12)
 
 An HTTP/1.1 server framework over `Net`. Development-grade: correct
 for local services and demos; not a hardened edge server.

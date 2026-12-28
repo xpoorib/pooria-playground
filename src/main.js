@@ -5,10 +5,10 @@ import { toggleComment } from '@codemirror/commands';
 import { linter, lintGutter, setDiagnostics } from '@codemirror/lint';
 import { syntaxHighlighting } from '@codemirror/language';
 import { pooriaLanguage, pooriaHighlight, completionExtension } from './pooria-language.js';
-import hello from '../vendor/pooria-language/examples/fizzbuzz.por?raw';
-import showcase from '../vendor/pooria-language/examples/showcase.por?raw';
-import stats from '../vendor/pooria-language/examples/stats.por?raw';
-import wordcount from '../vendor/pooria-language/examples/wordcount.por?raw';
+import hello from '../vendor/pooria-language/examples/fizzbuzz.pooria?raw';
+import showcase from '../vendor/pooria-language/examples/showcase.pooria?raw';
+import stats from '../vendor/pooria-language/examples/stats.pooria?raw';
+import wordcount from '../vendor/pooria-language/examples/wordcount.pooria?raw';
 import './style.css';
 
 const STORAGE_KEY = 'pooria-playground.project.v1';
@@ -19,10 +19,10 @@ const MAX_PROJECT_BYTES = 1024 * 1024;
 const $ = selector => document.querySelector(selector);
 const textEncoder = new TextEncoder();
 const examples = [
-  { key: 'fizzbuzz', title: 'FizzBuzz', note: 'Loops · conditions', file: 'fizzbuzz.por', code: hello },
-  { key: 'showcase', title: 'Language tour', note: 'Records · closures · modules', file: 'showcase.por', code: showcase },
-  { key: 'stats', title: 'Statistics', note: 'Types · functions · Math', file: 'stats.por', code: stats },
-  { key: 'wordcount', title: 'Word counter', note: 'Maps · strings · sorting', file: 'wordcount.por', code: wordcount }
+  { key: 'fizzbuzz', title: 'FizzBuzz', note: 'Loops · conditions', file: 'fizzbuzz.pooria', code: hello },
+  { key: 'showcase', title: 'Language tour', note: 'Records · closures · modules', file: 'showcase.pooria', code: showcase },
+  { key: 'stats', title: 'Statistics', note: 'Types · functions · Math', file: 'stats.pooria', code: stats },
+  { key: 'wordcount', title: 'Word counter', note: 'Maps · strings · sorting', file: 'wordcount.pooria', code: wordcount }
 ];
 const initialSource = '# Your POORIA program starts here.\nlet greeting be "Hello, POORIA!".\nprint(greeting).\n';
 const translations = {
@@ -85,7 +85,7 @@ function cleanProject(value) {
     if (seen.has(file.name)) return false;
     seen.add(file.name); return true;
   });
-  if (!files.length) files.push({ id: crypto.randomUUID(), name: 'main.por', content: initialSource });
+  if (!files.length) files.push({ id: crypto.randomUUID(), name: 'main.pooria', content: initialSource });
   const mainFile = files.some(file => file.name === value?.mainFile) ? value.mainFile : files[0].name;
   return { files, mainFile, activeId: files.some(file => file.id === value?.activeId) ? value.activeId : files[0].id };
 }
@@ -97,7 +97,7 @@ function loadProject() {
 function sanitizeName(name) {
   const normalized = String(name).replaceAll('\\', '/').split('/').filter(Boolean).filter(part => part !== '.' && part !== '..').join('/');
   const safe = normalized.replace(/[^\p{L}\p{N}_.\-/ ]/gu, '_').slice(0, 100);
-  return (safe || 'main.por').endsWith('.por') ? (safe || 'main.por') : `${safe || 'main'}.por`;
+  return (safe || 'main.pooria').endsWith('.pooria') ? (safe || 'main.pooria') : `${safe || 'main'}.pooria`;
 }
 function activeFile() { return project.files.find(file => file.id === project.activeId) ?? project.files[0]; }
 function saveProject() {
@@ -254,10 +254,10 @@ function closeFile(id) {
   activeDiagnostics = []; setDiagnostics(view, []); renderFiles(); updateProjectTitle(); saveProject();
 }
 function addNewFile(initialName) {
-  const requested = initialName ?? window.prompt(t('newFile'), 'module.por');
+  const requested = initialName ?? window.prompt(t('newFile'), 'module.pooria');
   if (!requested) return;
-  let name = sanitizeName(requested); const base = name.replace(/\.por$/i,''); let suffix = 2;
-  while (project.files.some(file => file.name === name)) name = `${base}-${suffix++}.por`;
+  let name = sanitizeName(requested); const base = name.replace(/\.pooria$/i,''); let suffix = 2;
+  while (project.files.some(file => file.name === name)) name = `${base}-${suffix++}.pooria`;
   if (project.files.length >= 32) { showToast('This project has reached the 32-file limit.'); return; }
   const file = { id:crypto.randomUUID(), name, content:'# New POORIA source file\n' };
   project.files.push(file); project.activeId = file.id; project.mainFile = file.name; renderFiles();
@@ -265,8 +265,8 @@ function addNewFile(initialName) {
   saveProject(); updateProjectTitle(); updateCursorPosition(); showToast(t('fileAdded')); view.focus();
 }
 function loadExample(example) {
-  let name = example.file; const base = name.replace(/\.por$/,''); let suffix=2;
-  while(project.files.some(file=>file.name===name)) name=`${base}-${suffix++}.por`;
+  let name = example.file; const base = name.replace(/\.pooria$/,''); let suffix=2;
+  while(project.files.some(file=>file.name===name)) name=`${base}-${suffix++}.pooria`;
   const file={id:crypto.randomUUID(),name,content:example.code};
   if(project.files.length>=32) project.files.pop();
   project.files.push(file); project.mainFile=name; project.activeId=file.id; renderFiles();
@@ -274,7 +274,7 @@ function loadExample(example) {
   clearConsole(); saveProject(); updateProjectTitle(); updateCursorPosition(); scheduleLint(); view.focus();
 }
 function updateProjectTitle() {
-  const mainName=project.mainFile.replace(/\.por$/,'');
+  const mainName=project.mainFile.replace(/\.pooria$/,'');
   $('#project-name').textContent=mainName==='main'?'untitled-project':mainName;
 }
 function projectSources() { return project.files.map(file=>({name:file.name,content:file.content})); }
@@ -480,11 +480,11 @@ async function importFiles(event) {
     if(project.files.length>=32)break;
     const content=await item.text();const name=sanitizeName(item.name);
     total+=textEncoder.encode(content).length;if(total>MAX_PROJECT_BYTES){showToast('Project import is limited to 1 MiB.');break;}
-    let unique=name;const base=name.replace(/\.por$/,'');let suffix=2;while(project.files.some(file=>file.name===unique))unique=`${base}-${suffix++}.por`;
+    let unique=name;const base=name.replace(/\.pooria$/,'');let suffix=2;while(project.files.some(file=>file.name===unique))unique=`${base}-${suffix++}.pooria`;
     const entry={id:crypto.randomUUID(),name:unique,content};project.files.push(entry);imported.push(entry);
   }
   if(!imported.length){showToast('No files imported.');return;}
-  const main=imported.find(file=>file.name.split('/').at(-1)==='main.por');
+  const main=imported.find(file=>file.name.split('/').at(-1)==='main.pooria');
   const selected=main||imported[0];project.activeId=selected.id;
   if(main||imported.length===1)project.mainFile=selected.name;
   const file=activeFile();ignoreEditorUpdates=true;view.dispatch({changes:{from:0,to:view.state.doc.length,insert:file.content},selection:{anchor:0}});ignoreEditorUpdates=false;

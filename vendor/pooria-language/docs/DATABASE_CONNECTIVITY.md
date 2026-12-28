@@ -43,7 +43,7 @@ project? Comparison of the three routes:
 | Route | Portability | Build complexity | Provenance/licensing | Verdict |
 |---|---|---|---|---|
 | System SQLite (`-lsqlite3`) | fails here (no headers/pkg-config) and would add an undeclared CI dependency on three platforms | low where present | distro-controlled | **rejected** (unreproducible) |
-| **Vendored amalgamation** (`sqlite3.c` + `sqlite3.h`, one TU) | excellent: single C89 file compiles with GCC/Clang/MSYS2 UCRT64/macOS with the existing `make` flags; no configure step | medium: Makefile rule + `src/sqlite_driver.c` + `lib/SQL.por`; ~9 MB source committed (or fetched by a pinned, checksum-verified script) | SQLite is dual-licensed **public domain / MIT-0** — compatible with this repo's license situation (currently unlicensed, owner decision pending); canonical source is sqlite.org (amalgamation tarball with published SHA-3 sidecars; provenance = record hash in the commit) | **the path**, needs owner approval to vendor |
+| **Vendored amalgamation** (`sqlite3.c` + `sqlite3.h`, one TU) | excellent: single C89 file compiles with GCC/Clang/MSYS2 UCRT64/macOS with the existing `make` flags; no configure step | medium: Makefile rule + `src/sqlite_driver.c` + `lib/SQL.pooria`; ~9 MB source committed (or fetched by a pinned, checksum-verified script) | SQLite is dual-licensed **public domain / MIT-0** — compatible with this repo's license situation (currently unlicensed, owner decision pending); canonical source is sqlite.org (amalgamation tarball with published SHA-3 sidecars; provenance = record hash in the commit) | **the path**, needs owner approval to vendor |
 | No driver | n/a | n/a | n/a | **current state** (documented-blocked) |
 
 Architecture for the proposed separate phase (not started):
@@ -56,7 +56,7 @@ Architecture for the proposed separate phase (not started):
    POORIA is copied into a `Str`/`List` before the C call that owns
    the buffer returns (`sqlite3_column_text` is copied immediately;
    `sqlite3_finalize`/`close` never race a live POORIA value).
-2. `lib/SQL.por` — `SQL.connect(path)`, `SQL.prepare`,
+2. `lib/SQL.pooria` — `SQL.connect(path)`, `SQL.prepare`,
    `SQL.bind_int/text/blob/null`, `SQL.step`, `SQL.column_*`,
    `SQL.exec_script`, `SQL.begin/commit/rollback`, `SQL.close`.
    **Binding only**: no API accepts a formatted SQL string with

@@ -32,8 +32,8 @@ Exit criterion: nontrivial POORIA programs (several thousand lines) are
 routine.
 
 ### Stage 3 — Front end in POORIA (NOT STARTED)
-Write lexer + parser + AST in POORIA (`bootstrap/lexer.por`,
-`bootstrap/parser.por`). Cross-validate against Stage 1: golden files of
+Write lexer + parser + AST in POORIA (`bootstrap/lexer.pooria`,
+`bootstrap/parser.pooria`). Cross-validate against Stage 1: golden files of
 tokens and AST dumps must match byte-for-byte with the C front end.
 Exit criterion: the POORIA front end parses the full test corpus
 identically.
@@ -60,7 +60,7 @@ compiler builds the POORIA compiler, which then rebuilds itself.)
 |---|---|
 | `por run/build/check/dis/repl/version` | ✅ shipped |
 | `por fmt` (formatter) | ✅ shipped — AST printer with `#`-comments kept, idempotent (`--check`), syntax errors refuse (exit 2); unit + integration suites |
-| `por test` (test runner) | ✅ shipped — `*_test.por` discovery, `--verbose`/`--json`, exit 0/1/2; integration suite |
+| `por test` (test runner) | ✅ shipped — `*_test.pooria` discovery, `--verbose`/`--json`, exit 0/1/2; integration suite |
 | package manager | ✅ shipped — `por init/install/remove/update/list/search/info/verify/publish/validate`, `pooria.lock`, SHA-256 integrity, offline cache, configurable/local registry (docs/package-manager.md) |
 | cross-platform CI | ✅ shipped — Ubuntu (gcc + Clang, incl. ASan/UBSan), Windows (MSYS2 UCRT64), macOS, libFuzzer smoke and VS Code jobs on every push/PR (macOS claims valid only while its job is green) |
 | debugger | planned — needs DWARF-like line tables in `.pbc` (line tables already exist) |

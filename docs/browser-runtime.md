@@ -4,7 +4,7 @@
 
 The delivered `public/por.wasm` is a WASI Preview 1 executable linked from the official POORIA compiler and VM. The browser Worker invokes the compiler's `cs_compile_file`, which enters the normal upstream lexer, parser, semantic analysis, IR/bytecode generator, and verifier; then the upstream VM runs the verified image. `--check` and `--format` use the same compiler and the upstream `por_fmt` formatter. No POORIA source is evaluated as JavaScript.
 
-The WASI process receives an in-memory project filesystem and standard input/output. Every request starts with a fresh WASI instance and filesystem. The main file is `workspace/<main-file>`; quoted imports resolve within the project's preopened tree. Bare module names resolve through the compiler's embedded `lib/*.por` standard library.
+The WASI process receives an in-memory project filesystem and standard input/output. Every request starts with a fresh WASI instance and filesystem. The main file is `workspace/<main-file>`; quoted imports resolve within the project's preopened tree. Bare module names resolve through the compiler's embedded `lib/*.pooria` standard library.
 
 ## Build
 

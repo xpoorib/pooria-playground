@@ -143,7 +143,7 @@ CI 7/7 (run 49503495775) · `make` 0 warnings.
 - **Implemented so far**: Core prelude (`print`, `to_text`, `assert`,
   …), Math, Strings, Collections, IO, Files, Time — spec §12 contracts,
   unit + spec tests, examples.
-- **Files changed**: `lib/*.por`, `src/natives.c`, spec §12.
+- **Files changed**: `lib/*.pooria`, `src/natives.c`, spec §12.
 - **Tests executed**: baseline suites (green).
 - **Known limitations**: JSON, regex, random, env, paths, encoding,
   process, networking, crypto all absent; no per-module doc pages
@@ -302,7 +302,7 @@ CI 7/7 (run 49503495775) · `make` 0 warnings.
   write-up: `docs/UPGRADE_AUDIT.md`.
 - Implemented: `type_assignable` (invariant List/Map, no Any downflow),
   literal adaptation (list+map), element-checked `push`/`insert`,
-  `Conversion.expect_*` natives + `lib/Conversion.por`, hashable map
+  `Conversion.expect_*` natives + `lib/Conversion.pooria`, hashable map
   key checks, `por pkg` usage. Spec §5.1/§5.3/§12.3/§12.7 updated.
 - Tests: spec.sh 45 → **66/66**; unit 496 → **506/0**; full `make test`
   green (49/49 · 69/69 · 10/10 · fuzz 7/7); 0 build warnings.
@@ -333,7 +333,7 @@ test-asan` green before commit/push):
    `POR_PBC_MAX_FILE`, hardened `por test` discovery/dedup).
    unit 506 → 520; integration 49 → 64.
 
-2. **JSON module — `3f28f31`** (framework readiness): `lib/JSON.por`
+2. **JSON module — `3f28f31`** (framework readiness): `lib/JSON.pooria`
    (parse/stringify/stringify_pretty/valid) over fuzz-tested `json.c`;
    spec §5.5 dynamic index-read on `Any` (index-ASSIGN through `Any`
    still a compile error) + §12.7 `expect_list`/`expect_map` + §12.8.
@@ -541,7 +541,7 @@ run the integration suite with `bash`.
   `src/binio.{h,c}` (64-handle stdio registry, 64-bit seek,
   truncate, flush/sync, CRC-32) + 21 natives in `src/natives.c`
   (handles, explicit-endian int/float encode/decode, UTF-8, hex) +
-  `lib/Binary.por` (11th stdlib module) + spec §12.10 + ecosystem
+  `lib/Binary.pooria` (11th stdlib module) + spec §12.10 + ecosystem
   readiness audit (`docs/POORIA_ECOSYSTEM_READINESS_AUDIT.md`).
   Tests: unit 589 → **625** (C-level handle lifecycle, position
   preservation, use-after-close, CRC vector), integration 93 →
@@ -603,10 +603,10 @@ run the integration suite with `bash`.
   - **`fix(sema) dd0d1a8`** — closure cell-capture order: matched
     routes 500'd (cell loaded before capture marked it); Binding
     use tracking + retroactive boxing.
-  - **`lib/Web.por 407b14c`** (spec §12.12) — routing `:params`,
+  - **`lib/Web.pooria 407b14c`** (spec §12.12) — routing `:params`,
     middleware, static, response helpers, CORS, limits
     16KB/1MB/5s → 431/413/408; live `web-live-roundtrip` test.
-  - **`lib/API.por 3cf4825`** (spec §12.13) — envelopes, body
+  - **`lib/API.pooria 3cf4825`** (spec §12.13) — envelopes, body
     validation, `API.errors()` middleware (kind `json`/`API: ` →
     400, else 500), path/query helpers.
   - **`fix(sema,db,web) e3252ad`** — three defects found by building
@@ -616,7 +616,7 @@ run the integration suite with `bash`.
     re-pointing index entries → update/delete corrupted sibling
     keys; (3) `match_route` ignored the HTTP method → GET shadowed
     POST (405+Allow now correct). Plus **`DB.keys()`** enumeration.
-  - **`feat(db) 6f9a751`** (spec §12.14) — `lib/DB.por` promoted
+  - **`feat(db) 6f9a751`** (spec §12.14) — `lib/DB.pooria` promoted
     from examples/database-readiness (engine files deleted; proofs
     remain, all `use DB.`); `open` = same-process registry guard +
     exclusive `Files.lock(path+".lock", 2000)` (D1 `d7fdf6d`).
@@ -655,7 +655,7 @@ run the integration suite with `bash`.
   Known facts (from annotations of run 49903878354, commit `1339e50`):
   api-crud logs `POST /api/items -> 400` on the first create and the
   client then `JSON.parse: unexpected end of input (byte 0)` at
-  client.por line 20 (empty response body); the second failing case's
+  client.pooria line 20 (empty response body); the second failing case's
   name was not in the annotations (likely web-live or
   fs-lock-after-release). Linux/macOS/Clang/ASan/fuzz/VS Code all
   green; macOS was `cancelled` (infra, rerun with `gh run rerun

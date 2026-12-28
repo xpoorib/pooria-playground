@@ -55,7 +55,7 @@ per-phase progress and next actions live in `docs/PHASE_TRACKER.md`.
   `verify`, `publish`, `validate`, plus file shorthand.
 - Honest exit-2 stubs (labeled in usage and STATUS): bare `pkg`, `dbg`,
   `lsp`, `lint`, `doc`, `clean`.
-- `por test`: recursive `*_test.por` discovery, PASS/FAIL with stage and
+- `por test`: recursive `*_test.pooria` discovery, PASS/FAIL with stage and
   timing, `--json`, exit 0/1/2. `por fmt`: AST formatter, `#` comments
   preserved, idempotent, `--check` (exit 1), refusal on syntax errors
   (exit 2, file untouched).
@@ -67,7 +67,7 @@ per-phase progress and next actions live in `docs/PHASE_TRACKER.md`.
 - Docs: `docs/package-manager.md`, `docs/registry.md`,
   `docs/package-format.md`, `docs/package-security.md`.
 
-**Standard library** (`lib/*.por`, contracts in spec §12)
+**Standard library** (`lib/*.pooria`, contracts in spec §12)
 - Math, Strings, Collections, IO, Files, Time + Core prelude; each module
   exercised by spec tests and the unit/integration suites.
 
@@ -159,7 +159,7 @@ record (defects or documented limitations, not silently ignored):
 5. `por run` is not a sandbox — documented; no sandbox claims are made.
 6. Platform support = exactly what CI proves: Ubuntu (gcc, Clang),
    Windows MSYS2 UCRT64, macOS. MSVC unsupported (documented).
-7. `.por` extension collides with Portugol upstream (GitHub Linguist);
+7. `.pooria` extension collides with Portugol upstream (GitHub Linguist);
    upstream usage bar (≥2000 files/yr) makes a Linguist PR inappropriate —
    documented in `docs/GITHUB_LINGUIST_SUPPORT.md`.
 

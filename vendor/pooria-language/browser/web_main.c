@@ -23,7 +23,7 @@ static char *read_text(const char *path, size_t *length) {
 
 int main(int argc, char **argv) {
   if (argc < 2) {
-    fprintf(stderr, "usage: por-browser [--check|--format] FILE.por\n");
+    fprintf(stderr, "usage: por-browser [--check|--format] FILE.pooria\n");
     return 2;
   }
   int check_only = strcmp(argv[1], "--check") == 0;

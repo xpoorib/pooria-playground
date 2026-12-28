@@ -2,7 +2,7 @@
   "modules": [
     {
       "name": "API",
-      "bundled": "lib/API.por",
+      "bundled": "lib/API.pooria",
       "symbols": [
         {
           "name": "ok",
@@ -251,7 +251,7 @@
     },
     {
       "name": "Binary",
-      "bundled": "lib/Binary.por",
+      "bundled": "lib/Binary.pooria",
       "symbols": [
         {
           "name": "bin_open",
@@ -1163,7 +1163,7 @@
     },
     {
       "name": "Collections",
-      "bundled": "lib/Collections.por",
+      "bundled": "lib/Collections.pooria",
       "symbols": [
         {
           "name": "list_push",
@@ -1627,7 +1627,7 @@
     },
     {
       "name": "Conversion",
-      "bundled": "lib/Conversion.por",
+      "bundled": "lib/Conversion.pooria",
       "symbols": [
         {
           "name": "expect_int",
@@ -1719,7 +1719,7 @@
     },
     {
       "name": "DB",
-      "bundled": "lib/DB.por",
+      "bundled": "lib/DB.pooria",
       "symbols": [
         {
           "name": "open_paths",
@@ -2739,7 +2739,7 @@
     },
     {
       "name": "Encoding",
-      "bundled": "lib/Encoding.por",
+      "bundled": "lib/Encoding.pooria",
       "symbols": [
         {
           "name": "b64_encode",
@@ -2818,7 +2818,7 @@
     },
     {
       "name": "Files",
-      "bundled": "lib/Files.por",
+      "bundled": "lib/Files.pooria",
       "symbols": [
         {
           "name": "read_file",
@@ -3480,7 +3480,7 @@
     },
     {
       "name": "HTTP",
-      "bundled": "lib/HTTP.por",
+      "bundled": "lib/HTTP.pooria",
       "symbols": [
         {
           "name": "http_request",
@@ -3572,7 +3572,7 @@
     },
     {
       "name": "IO",
-      "bundled": "lib/IO.por",
+      "bundled": "lib/IO.pooria",
       "symbols": [
         {
           "name": "read_line",
@@ -3617,7 +3617,7 @@
     },
     {
       "name": "JSON",
-      "bundled": "lib/JSON.por",
+      "bundled": "lib/JSON.pooria",
       "symbols": [
         {
           "name": "json_parse",
@@ -3721,7 +3721,7 @@
     },
     {
       "name": "Math",
-      "bundled": "lib/Math.por",
+      "bundled": "lib/Math.pooria",
       "symbols": [
         {
           "name": "sqrt",
@@ -4022,7 +4022,7 @@
     },
     {
       "name": "Net",
-      "bundled": "lib/Net.por",
+      "bundled": "lib/Net.pooria",
       "symbols": [
         {
           "name": "tcp_listen",
@@ -4162,7 +4162,7 @@
     },
     {
       "name": "Strings",
-      "bundled": "lib/Strings.por",
+      "bundled": "lib/Strings.pooria",
       "symbols": [
         {
           "name": "str_length",
@@ -4617,7 +4617,7 @@
     },
     {
       "name": "Time",
-      "bundled": "lib/Time.por",
+      "bundled": "lib/Time.pooria",
       "symbols": [
         {
           "name": "now_ms",
@@ -4704,7 +4704,7 @@
     },
     {
       "name": "Web",
-      "bundled": "lib/Web.por",
+      "bundled": "lib/Web.pooria",
       "symbols": [
         {
           "name": "Request",

@@ -158,7 +158,7 @@ static int t_binrec(const uint8_t *d, size_t n) {
     free(text);
   }
 
-  /* v1 record header bounds math (mirrors db.por record_ok) */
+  /* v1 record header bounds math (mirrors db.pooria record_ok) */
   if (n >= 5) {
     unsigned ver = d[0];
     unsigned klen = (unsigned)d[1] | ((unsigned)d[2] << 8);

@@ -31,7 +31,7 @@ we protect:
 4. **User data** — no credentials are read from the environment, stored
    on disk, or embedded in URLs by the toolchain.
 
-Adversaries considered: a malicious `.por` source file, a malicious
+Adversaries considered: a malicious `.pooria` source file, a malicious
 package/archive, a hostile or compromised registry/HTTP endpoint, and
 fuzzed/mutated inputs. The user running `por` is trusted (it is a
 local developer tool, not a multi-tenant service).

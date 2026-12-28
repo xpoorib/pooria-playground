@@ -27,17 +27,17 @@ families.
   builds).
 
 
-- **Web framework** (spec §12.12, `lib/Web.por`): routing with
+- **Web framework** (spec §12.12, `lib/Web.pooria`): routing with
   `:params`, middleware chains, static files, response helpers,
   CORS, request limits (16 KB / 1 MB / 5 s → 431/413/408),
   method-aware dispatch (405 + `Allow`). Live round-trip test in
   `tests/integration.sh` (`web-live-roundtrip`).
-- **REST API layer** (spec §12.13, `lib/API.por`): success/error
+- **REST API layer** (spec §12.13, `lib/API.pooria`): success/error
   envelopes, body validation (`body_object/missing_fields/require`),
   path/query helpers, `API.errors()` middleware (kind `json` and
   `API: ` prefixed faults → 400, else 500 without killing the
   server).
-- **Database in the stdlib** (spec §12.14, `lib/DB.por`): the
+- **Database in the stdlib** (spec §12.14, `lib/DB.pooria`): the
   database-readiness engine promoted to `use DB.` — pages, hash
   index, records v1, WAL recovery, transactions, `DB.keys`
   enumeration, and **cross-process safety**: `open` takes an
@@ -73,8 +73,8 @@ families.
 - **Encoding module** (spec §12.11, 12th stdlib module): strict
   canonical RFC 4648 base64 (`base64_encode/decode`) plus
   `hex_encode/hex_decode`.
-- **Cross-process persistence proof**: `persist_write.por` →
-  `persist_read.por` (separate `por run` processes) asserting
+- **Cross-process persistence proof**: `persist_write.pooria` →
+  `persist_read.pooria` (separate `por run` processes) asserting
   reopen + WAL recovery + record/page validation;
   `examples/database-readiness/` now gated by `tests/examples.sh`.
 - **Record format v1 version byte** in the database-readiness
@@ -115,7 +115,7 @@ families.
   risks, and prioritized plan for the framework/database/API
   readiness mission.
 - **Filesystem expansion** (`6c00f3b`): `Files.copy/move/rmdir/
-  normalize/temp_file/temp_dir/cwd/mtime` (+14 natives, `lib/Files.por`,
+  normalize/temp_file/temp_dir/cwd/mtime` (+14 natives, `lib/Files.pooria`,
   spec §12.5 rewritten). Temp dirs are `0700` under `$TMPDIR`/`TEMP`.
 - **JSON module** (`3f28f31`): `JSON.parse/stringify/
   stringify_pretty/valid`, `Conversion.expect_list/expect_map`, and
@@ -169,7 +169,7 @@ families.
 - **Unit test cases** (`ec1aaba`): two `sema_ok` cases glued by a
   missing comma split into self-contained cases (unit 554 → 555).
 - **VS Code fixtures** (`6b02b96`): regenerated `vscode/lib/` and
-  `stdlib.json` after `lib/*.por` expansion (10 modules / 172
+  `stdlib.json` after `lib/*.pooria` expansion (10 modules / 172
   symbols).
 
 ### Changed

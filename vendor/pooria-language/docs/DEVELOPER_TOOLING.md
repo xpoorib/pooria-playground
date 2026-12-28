@@ -9,18 +9,18 @@ honest stubs). Implementation: `src/cli.c`, `src/fmt.c`,
 
 | Command | What it does | Exit codes |
 |---------|--------------|------------|
-| `por run <file.por>` (or `por <file.por>`) | compile + execute | 0 ok, 1 runtime error, 2 usage/IO |
+| `por run <file.pooria>` (or `por <file.pooria>`) | compile + execute | 0 ok, 1 runtime error, 2 usage/IO |
 | `por run <file.pbc>` | execute verified bytecode (`POBC` v1) | same |
-| `por build <file.por> [-o out.pbc]` | compile to bytecode (atomic replace) | 0/1/2 |
-| `por check <file.por>…` | multi-module typecheck, no execution | 0 ok, 1 diagnostics |
+| `por build <file.pooria> [-o out.pbc]` | compile to bytecode (atomic replace) | 0/1/2 |
+| `por check <file.pooria>…` | multi-module typecheck, no execution | 0 ok, 1 diagnostics |
 | `por fmt [path]… [--check]` | canonical formatting (idempotent, comment-preserving); `--check` diffs | 0 clean/diff-free, 1 would reformat, 2 syntax error |
 | `por lint [path]…` | compiler diagnostics **+** CRLF / trailing whitespace / tab-indent **+** `por fmt` drift | 0 clean, 1 findings, 2 usage/IO |
 | `por doc [path]… [-o out.md]` | signature-level Markdown (module comments, imports, functions/natives/types with attached comments) | 0 ok, 1 findings, 2 usage/IO |
 | `por clean [directory]` | removes `*.pbc` only, recursively; symlinks never followed; sources and lock files untouched | 0 ok, 2 usage/IO |
-| `por test [path]… [-v] [--json]` | discovers `*_test.por`, runs each, aggregates | 0 all pass, 1 failures, 2 usage/IO |
+| `por test [path]… [-v] [--json]` | discovers `*_test.pooria`, runs each, aggregates | 0 all pass, 1 failures, 2 usage/IO |
 | `por pkg <cmd>` | redirect: package commands are **top-level** (`por install …`) | — |
 | `por init [dir]` / `por install` / `por remove` / `por update` / `por list` / `por search` / `por info` / `por verify` / `por publish` / `por validate` | package manager flow (manifest → resolve → SHA-256 verify → lockfile) | per subcommand |
-| `por dis <file>` | disassemble `.por` or `.pbc` | 0/1/2 |
+| `por dis <file>` | disassemble `.pooria` or `.pbc` | 0/1/2 |
 | `por repl` | interactive REPL | 0/1/2 |
 
 `por fmt` guarantees: `fmt(fmt(x)) == fmt(x)` (property-tested);
@@ -37,11 +37,11 @@ syntax errors exit 2 with diagnostics and leave the file untouched.
 
 `vscode/` — syntax highlighting, language configuration, prelude
 completion (exact 8 names), stdlib autocomplete generated from
-`lib/*.por` via `npm run gen:stdlib` (10 modules / 172 symbols at
+`lib/*.pooria` via `npm run gen:stdlib` (10 modules / 172 symbols at
 this revision), formatter integration with `por fmt`. `npm test`:
 89 passing. CI job `VS Code extension` runs it on every push.
 
-**Invariant**: any change to `lib/*.por` must regenerate the
+**Invariant**: any change to `lib/*.pooria` must regenerate the
 fixtures (`npm run gen:stdlib`) and commit `vscode/lib/` +
 `vscode/src/shared/stdlib.json` — CI enforces sync (this is what
 failed before `6b02b96`).

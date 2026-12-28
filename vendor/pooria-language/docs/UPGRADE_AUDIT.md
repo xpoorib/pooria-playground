@@ -3,7 +3,7 @@
 Date: 2026-12-13. Branch: `arena/e7904d41-pooria-language`.
 Method: full rebuild, complete test suite, direct source inspection of
 the compiler front end (`sema.c`, `type.c`), runtime (`vm.c`, `value.c`,
-`natives.c`), stdlib (`lib/*.por`), tooling and docs — plus targeted
+`natives.c`), stdlib (`lib/*.pooria`), tooling and docs — plus targeted
 probe programs that exercise each suspicion end-to-end. Every finding
 below was reproduced against the code before it is claimed; nothing is
 taken from documentation alone.

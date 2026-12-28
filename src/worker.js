@@ -46,7 +46,7 @@ async function handleRequest(data) {
     inputQueue = encoder.encode(stdinText);
     inputOffset = 0;
     const files = new Map(entries.map(([name, source]) => [name, new File(encoder.encode(source))]));
-    const mainName = safePath(data.mainFile || 'main.por');
+    const mainName = safePath(data.mainFile || 'main.pooria');
     const root = buildDirectoryTree(files);
     const stdin = new OpenFile(new File(inputQueue, { readonly: true }));
     const stdOutDecoder = new TextDecoder('utf-8', { fatal: false });
@@ -136,13 +136,13 @@ function normalizeFiles(input, mainFile) {
   const seen = new Set();
   const files = input.map(file => {
     const name = safePath(file?.name);
-    if (!name.endsWith('.por')) throw new Error(`Only .por sources can be run (${name}).`);
+    if (!name.endsWith('.pooria')) throw new Error(`Only .pooria sources can be run (${name}).`);
     if (seen.has(name)) throw new Error(`Duplicate project file: ${name}`);
     seen.add(name);
     if (typeof file.content !== 'string') throw new Error(`Invalid source file: ${name}`);
     return [name, file.content];
   });
-  const normalizedMain = safePath(mainFile || 'main.por');
+  const normalizedMain = safePath(mainFile || 'main.pooria');
   if (!seen.has(normalizedMain)) throw new Error(`Main source not found: ${normalizedMain}`);
   return files;
 }

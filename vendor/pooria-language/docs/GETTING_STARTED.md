@@ -15,15 +15,15 @@ repository.
 
 ## Hello world
 
-Save as `hello.por`:
+Save as `hello.pooria`:
 
 ```pooria
 print("hello, POORIA").
 ```
 
 ```sh
-./por run hello.por      # compile and execute
-./por check hello.por    # parse + analyze only
+./por run hello.pooria      # compile and execute
+./por check hello.pooria    # parse + analyze only
 ./por repl               # interactive REPL
 ```
 
@@ -66,7 +66,7 @@ The last three are the application stack — a whole web service runs
 in POORIA alone:
 
 ```sh
-por run examples/api-readiness/server.por    # JSON CRUD API
+por run examples/api-readiness/server.pooria    # JSON CRUD API
 # listening on http://127.0.0.1:<port>
 ```
 

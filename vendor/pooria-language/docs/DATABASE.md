@@ -1,4 +1,4 @@
-# POORIA database (`lib/DB.por`, spec §12.14)
+# POORIA database (`lib/DB.pooria`, spec §12.14)
 
 A persistent key-value store written in POORIA itself: 4096-byte
 slotted pages, a 64-bucket hash index, CRC-protected records, a
@@ -67,7 +67,7 @@ same page stay reachable.
 - Durability assumes the OS honors `fsync` (`Binary.sync`);
   crash-safety is WAL-based but untested against power loss.
 
-## Formats (documented in `lib/DB.por` and the example README)
+## Formats (documented in `lib/DB.pooria` and the example README)
 
 - **Page**: 4096 B — header (magic, page no, slot count, record
   area end), slot directory up, records packed from the end,

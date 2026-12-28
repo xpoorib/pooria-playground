@@ -1,4 +1,4 @@
-# POORIA REST API layer (`lib/API.por`, spec §12.13)
+# POORIA REST API layer (`lib/API.pooria`, spec §12.13)
 
 JSON envelopes and validation on top of the Web framework. Every
 response is an **envelope**:

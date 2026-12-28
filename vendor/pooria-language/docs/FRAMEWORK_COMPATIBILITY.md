@@ -2,7 +2,7 @@
 
 **Baseline**: branch `arena/e7904d41-pooria-language`, commit
 `54b8a1f` (tree identical to CI-green `add088a` plus documentation).
-Every example below was extracted to a `.por` file and verified with
+Every example below was extracted to a `.pooria` file and verified with
 `por check` (and where marked ✓run, executed) against the binary built
 from this tree. Status vocabulary matches
 `docs/FRAMEWORK_READINESS_AUDIT.md`.
@@ -18,7 +18,7 @@ Test-coverage references: **unit** = `tests/unit.c` (555 checks),
 
 - **Public API**: `JSON.parse(text) → Any`,
   `JSON.stringify(value) → Text`, `JSON.stringify_pretty(value) →
-  Text`, `JSON.valid(text) → Bool` (`lib/JSON.por`; natives in
+  Text`, `JSON.valid(text) → Bool` (`lib/JSON.pooria`; natives in
   `src/natives.c`; wire format in `src/json.c`).
 - **Coverage**: spec §12.8; integration `json-core`; unit JSON
   suites.
@@ -39,7 +39,7 @@ print(port).
 ### 2. Typed data conversion — **Implemented**
 
 - **Public API**: `Conversion.expect_int/expect_num/expect_text/
-  expect_bool/expect_list/expect_map/expect_func` (`lib/Conversion.por`,
+  expect_bool/expect_list/expect_map/expect_func` (`lib/Conversion.pooria`,
   spec §12.7) — narrowing casts that raise a catchable `error` on
   mismatch instead of coercing silently.
 - **Coverage**: unit conversion suites; spec §12.7; used throughout
@@ -60,7 +60,7 @@ print(t).
 
 - **Public API**: `Strings.length/slice/find/contains/replace/split/
   upper/lower/trim/starts_with/ends_with/join/reverse/capitalize/count`
-  (`lib/Strings.por`, 14 natives; spec §12.2/§12.4).
+  (`lib/Strings.pooria`, 14 natives; spec §12.2/§12.4).
 - **Coverage**: unit string suites; integration stdlib edge cases
   (slice clamping, empty-needle `count` must not hang); spec.
 - **Limitations**: indexing/slicing is by **code points** (O(n));
@@ -79,7 +79,7 @@ print(Strings.upper("pooria")).
 
 - **Public API**: `Collections.push/pop/insert/remove_at/index_of/
   contains/keys/values/has/remove/reverse/concat/sort/sum/map_list/
-  filter/reduce/any/all` (`lib/Collections.por`, 11 natives +
+  filter/reduce/any/all` (`lib/Collections.pooria`, 11 natives +
   wrappers).
 - **Coverage**: unit collection suites; integration sort/map/filter
   and edge semantics; spec §5.2.
@@ -166,7 +166,7 @@ print(next()).
 - **Public API**: `Files.read/write/append/exists/remove/mkdir/
   is_file/is_dir/list/read_lines/size/mtime/copy/move/rmdir/
   remove_all/join/normalize/temp_file/temp_dir/cwd/is_symlink`
-  (`lib/Files.por`, 23 natives; `src/fs.c`; spec §12.5).
+  (`lib/Files.pooria`, 23 natives; `src/fs.c`; spec §12.5).
 - **Coverage**: unit `test_fs_io_safety`, `test_fs_normalize`
   (including the Windows NUL fix `ef6601c`); integration
   files-expansion, atomic-fmt, symlink-refusal checks.
@@ -188,7 +188,7 @@ Files.remove(p).
 
 - **Public API**: `Files.env(name)`, `Files.env_or(name, fallback)`,
   `Files.set_env(name, value)` (`fs_env_get/set`); `IO.line()`,
-  `IO.die(msg)` / `IO.exit(code)` (`lib/IO.por`).
+  `IO.die(msg)` / `IO.exit(code)` (`lib/IO.pooria`).
 - **Coverage**: unit env set/get; integration env-prefix checks;
   PoC config precedence (defaults < file < env).
 - **Limitations**: no argv access beyond the script path; no working-
@@ -210,7 +210,7 @@ end
 
 - **Public API**: `Time.now()` (epoch s), `Time.clock()` (monotonic
   Num), `Time.elapsed(start)`, `Time.sleep(ms)`, `Time.date()`
-  (`lib/Time.por`, spec §12.6).
+  (`lib/Time.pooria`, spec §12.6).
 - **Coverage**: unit time suites (elapsed ≥ 0); integration sleep
   timing; PoC access log.
 - **Limitations**: `date()` returns a Map (no timezone database —
@@ -229,7 +229,7 @@ print(dt >= 0.0).
 ### 11. TCP networking — **Implemented**
 
 - **Public API**: `Net.tcp_listen/connect/accept/send/recv/close/
-  set_timeout/local_port` (`lib/Net.por`; `src/net.c`; spec §12.9).
+  set_timeout/local_port` (`lib/Net.pooria`; `src/net.c`; spec §12.9).
 - **Coverage**: unit `test_net_tcp` (loopback echo with timeouts);
   integration net-loopback; handle validation (`sock_valid`,
   `FD_SETSIZE` bounds) regression-tested (unit 542→555 arc).
@@ -258,7 +258,7 @@ Net.tcp_close(server).
 
 - **Public API**: `HTTP.get/post/put/delete(url[, body])` and
   `HTTP.http_request(method, url, headers, body, timeout_ms)` →
-  `Map { status: Int, body: Text, headers: Map }` (`lib/HTTP.por`;
+  `Map { status: Int, body: Text, headers: Map }` (`lib/HTTP.pooria`;
   `src/http.c`; spec §12.9).
 - **Coverage**: unit `test_http_client` (file:// and scheme
   rejection); integration http-file/http-scheme; scheme allow-list
@@ -278,18 +278,18 @@ print(res["status"]).
 
 ### 13. Module composition (multi-file programs) — **Implemented**
 
-- **Public API**: `use "relative/path".` (`.por` optional; top-level
+- **Public API**: `use "relative/path".` (`.pooria` optional; top-level
   runs once; import cycles are errors; qualified access
   `module_name.symbol`; record types export) — spec §6.
 - **Coverage**: unit module suites; integration import checks
-  (parent paths, `.por` fallback, cycle rejection); PoC
+  (parent paths, `.pooria` fallback, cycle rejection); PoC
   `por check` → OK (11 modules, 96 protos).
 - **Limitations**: bare-name imports are not confined to the project
   tree (F-9 — `SECURITY.md`); single-line function signatures;
   no visibility modifiers (all top-level bindings are importable).
 - **Example** (✓check: 2 modules; ✓run prints `ok`) — two files:
 
-`router.por`
+`router.pooria`
 ```pooria
 function match(path as Text) as Text
   if path == "/health" then
@@ -299,7 +299,7 @@ function match(path as Text) as Text
 end
 ```
 
-`app.por`
+`app.pooria`
 ```pooria
 use "router".
 print(router.match("/health")).
@@ -307,7 +307,7 @@ print(router.match("/health")).
 
 ### 14. Testing — **Implemented**
 
-- **Public API**: `por test [file|dir]` discovers `*_test.por`,
+- **Public API**: `por test [file|dir]` discovers `*_test.pooria`,
   supports `-v` and `--json`, exits 0/1/2; prelude `assert(cond,
   msg)` (kind `assertion`); `por fmt`, `por lint`, `por doc`,
   `por clean` for the feedback loop (spec §10, §11).
@@ -328,7 +328,7 @@ assert(Math.max(1, 2) == 2, "max").
 
 - **Public API**: `Math.abs/min/max/clamp/sign` plus `sqrt/sin/cos/
   tan/exp/log/pow/atan2/floor/ceil/round/trunc` and integer `iabs`
-  (`lib/Math.por`, 16 natives; spec §5.7 numeric semantics).
+  (`lib/Math.pooria`, 16 natives; spec §5.7 numeric semantics).
 - **Coverage**: unit math suites (edge semantics: truncation toward
   zero, `%` follows dividend, div-by-zero faults); spec §5.7 cases.
 - **Limitations**: no bignum (64-bit Int; overflow raises checked
@@ -348,13 +348,13 @@ print(Math.round(2.6)).
 ## Tooling appendix (not counted among the 15)
 
 ```sh
-por check app.por        # multi-module typecheck (11 modules OK on the PoC)
+por check app.pooria        # multi-module typecheck (11 modules OK on the PoC)
 por fmt --check src/     # canonical formatting, fmt∘fmt == fmt
 por lint src/            # diagnostics + whitespace + fmt drift (exit 0/1/2)
 por doc src/ -o API.md   # signature-level Markdown
 por clean build/         # removes *.pbc only, never sources
-por test                 # *_test.por discovery, -v, --json
-por build app.por        # atomic .pbc emit (POBC v1)
+por test                 # *_test.pooria discovery, -v, --json
+por build app.pooria        # atomic .pbc emit (POBC v1)
 por pkg …                # manifest/semver/lockfile flow (69 checks)
 ```
 

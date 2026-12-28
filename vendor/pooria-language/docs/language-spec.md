@@ -55,7 +55,7 @@ fizzbuzz(LIMIT).
 
 ### 2.1 Source text
 
-Source files are UTF-8 encoded, conventionally named `*.por`. Line endings
+Source files are UTF-8 encoded, conventionally named `*.pooria`. Line endings
 `\n` or `\r\n` are accepted. The reader tracks byte offset, line, and column
 (1-based) for every token.
 
@@ -637,8 +637,8 @@ use_stmt := "use" ( IDENT | STRING ) "."
 ```
 
 * `use Math.` imports the standard-library module `Math`.
-* `use "helpers".` imports the sibling file `helpers.por` (a path relative
-  to the importing file, `.por` optional).
+* `use "helpers".` imports the sibling file `helpers.pooria` (a path relative
+  to the importing file, `.pooria` optional).
 * `use name.` also resolves to a package installed by `por install`
   (lock-pinned; see `docs/package-manager.md`).
 
@@ -770,7 +770,7 @@ primary      := INT | FLOAT | STRING | "true" | "false" | "nil" | IDENT
 
 ## 12. Standard library
 
-The standard library is embedded from `lib/*.por` at build time and loaded
+The standard library is embedded from `lib/*.pooria` at build time and loaded
 on demand: `use Math.` brings the module into scope, and its members are
 reached **qualified** — `Math.sqrt(2.0)` (cross-module calls are always
 qualified; a bare name resolves only within the same module or the
@@ -1203,7 +1203,7 @@ helpers, content negotiation, OpenAPI generation.
 
 A persistent key-value store implemented in POORIA on the page/WAL
 format documented in `examples/database-readiness/README.md` and
-summarized in `lib/DB.por`. Storage readiness - not a DBMS.
+summarized in `lib/DB.pooria`. Storage readiness - not a DBMS.
 
 ```
 DB.open(path as Text) as Db        # create-or-recover; locks path+".lock"

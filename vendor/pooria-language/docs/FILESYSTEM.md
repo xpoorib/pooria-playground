@@ -1,7 +1,7 @@
 # Filesystem (stdlib)
 
 **Status: Implemented.** Spec: `docs/language-spec.md` §12.5.
-Implementation: `lib/Files.por` (23 natives + wrappers), `src/fs.c`,
+Implementation: `lib/Files.pooria` (23 natives + wrappers), `src/fs.c`,
 env helpers in `src/natives.c`.
 
 ## Public API

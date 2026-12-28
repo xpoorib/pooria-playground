@@ -156,7 +156,7 @@ jobs:
         run: npm ci
 
       # the extension ships generated copies of the stdlib; they must
-      # match what gen:stdlib produces from lib/*.por (pretest regenerates
+      # match what gen:stdlib produces from lib/*.pooria (pretest regenerates
       # them locally, which previously hid committed drift)
       - name: Generated stdlib fixtures in sync
         run: |

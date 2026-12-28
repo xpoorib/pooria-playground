@@ -1,7 +1,7 @@
 # JSON (stdlib)
 
 **Status: Implemented.** Spec: `docs/language-spec.md` §12.8.
-Implementation: `lib/JSON.por` (module wrapper), JSON natives in
+Implementation: `lib/JSON.pooria` (module wrapper), JSON natives in
 `src/natives.c`, parser/serializer in `src/json.c`.
 
 ## Public API
