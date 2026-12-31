@@ -944,8 +944,12 @@ static Type *sema_ident(Sema *s, Node *e) {
 }
 
 /* Left-deep chains (`1+1+...`) recurse once per term in sema/codegen;
- * measured (ASan): crash at ~30000, safe at 20000. Reject before that. */
+ * measured (ASan): crash at ~30000, safe at 20000. Reject before that.
+ * Playground patch: overridable for the browser/WASM build (see
+ * parser.c); the native default is unchanged. */
+#ifndef POR_MAX_SEMA_DEPTH
 #define POR_MAX_SEMA_DEPTH 16000
+#endif
 
 static Type *sema_expr_inner(Sema *s, Node *e) {
   if (!e) return type_any(A(s));

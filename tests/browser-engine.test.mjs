@@ -4,16 +4,13 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { WASI, File, OpenFile, ConsoleStdout, PreopenDirectory, Directory } from '@bjorn3/browser_wasi_shim';
+import { repoRoot, nativeCompiler, runWasmIsolated, runNative, normalizeProgramStderr } from './helpers/wasm-harness.mjs';
 
-const root = process.cwd();
-const nativeCompiler = path.join(root, 'vendor/pooria-language/por');
-const wasmBytes = new Uint8Array(await readFile(path.join(root, 'public/por.wasm')));
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'pooria-playground-'));
 let nativeReady = false;
 
 before(() => {
-  execFileSync('make', ['-C', 'vendor/pooria-language', 'por'], { cwd: root, stdio: 'inherit' });
+  execFileSync('make', ['-C', 'vendor/pooria-language', 'por'], { cwd: repoRoot, stdio: 'inherit' });
   nativeReady = true;
 });
 
@@ -51,7 +48,7 @@ test('browser formatter matches the native POORIA formatter', async () => {
 test('compiler failures provide matching, real source diagnostics', async () => {
   const source = `let value as Int be "not an integer".\nprint(value).\n`;
   const wasm = await runWasm({ 'main.pooria': source });
-  const native = await runNative({ 'main.pooria': source });
+  const native = await runNative({ sources: { 'main.pooria': source }, tempRoot });
   assert.equal(wasm.exitCode, 1);
   assert.equal(native.status, 1);
   const wasmLines = normalizeDiagnostics(wasm.stderr);
@@ -66,12 +63,25 @@ test('WASM memory remains under its compiled maximum', async () => {
   assert.ok(result.memoryBytes <= 128 * 1024 * 1024, `WASM memory was ${result.memoryBytes} bytes`);
 });
 
+test('declared WASM memory maximum does not exceed the documented ceiling', async () => {
+  const { parseWasmMemoryLimits } = await import('../src/wasm-memory.js');
+  const wasmBytes = await readFile(path.join(repoRoot, 'public/por.wasm'));
+  const memories = parseWasmMemoryLimits(wasmBytes);
+  assert.ok(memories.length > 0, 'engine declares no memory');
+  for (const memory of memories) {
+    assert.ok(memory.maxPages !== null, 'engine memory is unbounded');
+    assert.ok(memory.maxPages * 65536 <= 128 * 1024 * 1024, `declared maximum ${memory.maxPages} pages exceeds 128 MiB`);
+  }
+});
+
 async function compareWithNative(sources, stdin = '') {
   const wasm = await runWasm(sources, stdin);
-  const native = await runNative(sources, stdin);
+  const native = await runNative({ sources, stdin, tempRoot });
+  assert.ok(nativeReady);
+  assert.equal(wasm.timedOut, false, `WASM run timed out; stdout so far: ${wasm.stdout}`);
   assert.equal(wasm.exitCode, native.status, `WASI stderr: ${wasm.stderr}\nNative stderr: ${native.stderr}`);
   assert.equal(wasm.stdout, native.stdout);
-  assert.equal(wasm.stderr, native.stderr);
+  assert.equal(normalizeProgramStderr(wasm.stderr), normalizeProgramStderr(native.stderr));
 }
 
 async function nativeFormat(source) {
@@ -86,52 +96,15 @@ async function nativeFormat(source) {
   return formatted;
 }
 
-async function runNative(sources, stdin = '') {
-  assert.ok(nativeReady);
-  const dir = await mkdtemp(path.join(tempRoot, 'native-'));
-  for (const [name, content] of Object.entries(sources)) {
-    const full = path.join(dir, name);
-    await import('node:fs/promises').then(fs => fs.mkdir(path.dirname(full), { recursive: true }));
-    await writeFile(full, content);
-  }
-  const result = spawnSync(nativeCompiler, ['run', path.join(dir, 'main.pooria')], { input: stdin, encoding: 'utf8', timeout: 5000 });
-  await rm(dir, { recursive: true, force: true });
-  if (result.error) throw result.error;
-  return result;
-}
-
+/* Production-path WASM execution in a disposable worker_thread (see
+ * tests/helpers/wasm-harness.mjs). timeoutMs is a backstop so a hung
+ * guest fails the test instead of hanging the suite. */
 async function runWasm(sources, stdin = '', mode = 'run') {
-  const workspace = new Directory(new Map());
-  for (const [name, content] of Object.entries(sources)) {
-    const parts = name.split('/'); let directory = workspace;
-    for (const part of parts.slice(0, -1)) {
-      let next = directory.contents.get(part);
-      if (!next) { next = new Directory(new Map()); next.parent = directory; directory.contents.set(part, next); }
-      directory = next;
-    }
-    directory.contents.set(parts.at(-1), new File(new TextEncoder().encode(content)));
-  }
-  const rootContents = new Directory(new Map([['workspace', workspace]]));
-  const output = { stdout: '', stderr: '' };
-  const stdoutDecoder = new TextDecoder(); const stderrDecoder = new TextDecoder();
-  const stdout = new ConsoleStdout(bytes => output.stdout += stdoutDecoder.decode(bytes, { stream: true }));
-  const stderr = new ConsoleStdout(bytes => output.stderr += stderrDecoder.decode(bytes, { stream: true }));
-  const stdinFile = new OpenFile(new File(new TextEncoder().encode(stdin), { readonly: true }));
-  const args = mode === 'format' ? ['por-browser', '--format', 'workspace/main.pooria'] : mode === 'check' ? ['por-browser', '--check', 'workspace/main.pooria'] : ['por-browser', 'workspace/main.pooria'];
-  const wasi = new WASI(args, [], [stdinFile, stdout, stderr, new PreopenDirectory('/', rootContents.contents)], { debug: false });
-  const module = await WebAssembly.compile(wasmBytes);
-  const instance = await WebAssembly.instantiate(module, {
-    wasi_snapshot_preview1: wasi.wasiImport,
-    wasi_unstable: wasi.wasiImport
-  });
-  const memoryBefore = instance.exports.memory.buffer.byteLength;
-  const exitCode = wasi.start(instance);
-  output.stdout += stdoutDecoder.decode(); output.stderr += stderrDecoder.decode();
-  return { ...output, exitCode, memoryBytes: instance.exports.memory.buffer.byteLength, memoryBefore };
+  return runWasmIsolated({ sources, files: Object.entries(sources).map(([name, content]) => ({ name, content })), stdin, mode, timeoutMs: 8000 });
 }
 
 function normalizeDiagnostics(stderr) {
-  return stderr.trim().split('\n').filter(Boolean).map(line => line.replace(/^.*?:(\d+):(\d+):/, 'L$1:C$2:'));
+  return normalizeProgramStderr(stderr).trim().split('\n').filter(Boolean).map(line => line.replace(/^.*?:(\d+):(\d+):/, 'L$1:C$2:'));
 }
 
 test.after(async () => { await rm(tempRoot, { recursive: true, force: true }); });

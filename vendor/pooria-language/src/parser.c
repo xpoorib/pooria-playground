@@ -345,9 +345,16 @@ static Node *parse_postfix(Parser *p) {
 
 /* Nesting limits: recursive descent burns ~7 C frames per expression level
  * and ~10 per block level. Measured (ASan): expressions crash at ~20000
- * levels, blocks past ~10000 — reject well before that with a diagnostic. */
+ * levels, blocks past ~10000 — reject well before that with a diagnostic.
+ * Playground patch: overridable so the browser/WASM build can lower them
+ * (a JS host's stack, which counts WASM frames, overflows long before
+ * the native 8 MiB stack would). Native defaults are unchanged. */
+#ifndef POR_MAX_EXPR_DEPTH
 #define POR_MAX_EXPR_DEPTH 12000
+#endif
+#ifndef POR_MAX_BLOCK_DEPTH
 #define POR_MAX_BLOCK_DEPTH 10000
+#endif
 
 static Node *parse_unary_inner(Parser *p) {
   if (check(p, TK_MINUS)) {

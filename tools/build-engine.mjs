@@ -2,12 +2,26 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createToolchain } from '@live-codes/clang-wasm/toolchain';
+import { ENGINE_MAX_MEMORY_BYTES } from '../src/execution-limits.js';
+import { parseWasmMemoryLimits } from '../src/wasm-memory.js';
 
 const root = process.cwd();
 const upstream = path.join(root, 'vendor/pooria-language');
 const outputPath = path.join(root, 'public/por.wasm');
 const stampPath = path.join(root, 'public/por.wasm.sha256');
 const { execFileSync } = await import('node:child_process');
+// The generated stdlib_gen.c includes stdlib_gen.h, which declares the
+// PorStdlibEntry table. It is tracked in the vendored tree; recreate a
+// minimal declaration if a checkout is missing it (the vendored
+// snapshot originally lacked the file entirely, breaking clean builds).
+const stdlibHeaderPath = path.join(upstream, 'src/stdlib_gen.h');
+try {
+  const header = await readFile(stdlibHeaderPath, 'utf8');
+  if (!header.trim()) throw new Error('empty stdlib_gen.h');
+} catch {
+  await writeFile(stdlibHeaderPath, '#ifndef POR_STDLIB_GEN_H\n#define POR_STDLIB_GEN_H\ntypedef struct { const char *name; const char *src; } PorStdlibEntry;\nextern const PorStdlibEntry por_stdlib_sources[];\n#endif\n');
+  console.log('Recreated missing src/stdlib_gen.h with the PorStdlibEntry declaration.');
+}
 execFileSync('python3', ['vendor/pooria-language/tools/embed.py', 'vendor/pooria-language/lib', 'vendor/pooria-language/src/stdlib_gen.c'], { stdio: 'inherit' });
 const sources = [
   'src/common.c', 'src/source.c', 'src/lexer.c', 'src/type.c', 'src/parser.c',
@@ -26,11 +40,19 @@ for (const entry of await readdir(path.join(upstream, 'src'))) {
   }
 }
 const sourcePaths = new Set(sources.map((relative) => `pooria/${relative}`));
+// Hash the embedded standard-library sources directly as well as the
+// generated stdlib_gen.c that contains them, so a lib/ change can
+// never leave a stale stamp.
+const libFingerprintParts = [];
+for (const entry of (await readdir(path.join(upstream, 'lib'))).filter(name => name.endsWith('.pooria')).sort()) {
+  libFingerprintParts.push(`lib/${entry}\0${await readFile(path.join(upstream, 'lib', entry), 'utf8')}`);
+}
 const fingerprint = createHash('sha256')
   .update(inputFiles.map(({ path: name, content }) => `${name}\0${content}`).join('\0'))
+  .update(libFingerprintParts.join('\0'))
   .update(await readFile(new URL(import.meta.url)))
   .update(await readFile(path.join(root, 'package-lock.json')))
-  .update('\0WASI-C11-O2-128MiB-stack1MiB-v1')
+  .update('\0WASI-C11-O2-128MiB-stack8MiB-nesting2000/1500/4000-v3')
   .digest('hex');
 
 try {
@@ -56,7 +78,12 @@ try {
   }
 
   const objects = [];
-  const cFlags = ['-std=c11', '-O2', '-Ipooria/src', '-Ipooria/browser', '-D_XOPEN_SOURCE=700', '-Dtmpfile=por_browser_tmpfile'];
+  // Lower nesting limits for the WASM build only: recursive descent
+  // burns ~7 host frames per expression level and a JS engine's stack
+  // (which counts WASM frames) overflows at ~7000 levels in V8, long
+  // before the native 12000 guard. The compiler still emits its real
+  // diagnostic with these limits; native builds keep upstream defaults.
+  const cFlags = ['-std=c11', '-O2', '-Ipooria/src', '-Ipooria/browser', '-D_XOPEN_SOURCE=700', '-Dtmpfile=por_browser_tmpfile', '-DPOR_MAX_EXPR_DEPTH=2000', '-DPOR_MAX_BLOCK_DEPTH=1500', '-DPOR_MAX_SEMA_DEPTH=4000'];
   for (const [index, file] of inputFiles.filter(({ path: name }) => sourcePaths.has(name)).entries()) {
     const object = `build/objects/${String(index).padStart(2, '0')}.o`;
     objects.push(object);
@@ -79,7 +106,11 @@ try {
   await runtime.run(
     lld,
     true,
-    'wasm-ld', '--export-dynamic', '--gc-sections', '-z', 'stack-size=1048576',
+    // 8 MiB stack: the upstream nesting guards (12000-deep expressions,
+    // 10000-deep blocks) are tuned for an 8 MiB native stack. With the
+    // previous 1 MiB stack, a deeply nested source overflowed the WASM
+    // stack and trapped before the compiler could emit its diagnostic.
+    'wasm-ld', '--export-dynamic', '--gc-sections', '-z', 'stack-size=8388608',
     '--max-memory=134217728',
     `-L${libraryDirectory}/noeh`, `-L${libraryDirectory}`,
     `${libraryDirectory}/crt1.o`, ...objects,
@@ -91,6 +122,10 @@ try {
   if (!wasm.length) throw new Error('wasm-ld produced an empty POORIA engine.');
   // Validate the module before publishing it. Do not silently ship an invalid/partial artifact.
   await WebAssembly.compile(wasm);
+  const declaredMemories = parseWasmMemoryLimits(wasm);
+  if (!declaredMemories.length || declaredMemories.some(memory => memory.maxPages === null || memory.maxPages * 65536 > ENGINE_MAX_MEMORY_BYTES)) {
+    throw new Error(`POORIA engine memory declaration violates the ${ENGINE_MAX_MEMORY_BYTES / 1048576} MiB ceiling: ${JSON.stringify(declaredMemories)}`);
+  }
   await writeFile(outputPath, wasm);
   await writeFile(stampPath, `${fingerprint}\n`);
   console.log(`Wrote ${path.relative(root, outputPath)} (${(wasm.length / 1024 / 1024).toFixed(2)} MiB, 128 MiB maximum linear memory).`);

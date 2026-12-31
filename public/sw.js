@@ -1,4 +1,6 @@
-const VERSION = 'pooria-playground-v1';
+/* Bump VERSION whenever por.wasm or the shell changes: this cache is
+ * cache-first, so a stale engine would otherwise be served forever. */
+const VERSION = 'pooria-playground-v2';
 const SHELL = ['./', './por.wasm', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,6 +20,13 @@ self.addEventListener('fetch', event => {
         caches.open(VERSION).then(cache => cache.put(request, copy));
       }
       return response;
-    }).catch(() => caches.match('./'));
+    }).catch(() => {
+      // Only navigations may fall back to the cached shell. Serving
+      // index.html for a failed por.wasm/module request (the old
+      // behaviour) surfaces as a confusing MIME/compile error in the
+      // worker; fail that request honestly instead.
+      if (request.mode === 'navigate') return caches.match('./');
+      return caches.match(request).then(cachedOrNull => cachedOrNull || new Response('offline', { status: 503 }));
+    });
   }));
 });

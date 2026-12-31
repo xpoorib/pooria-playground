@@ -6,4 +6,5 @@ vendor/pooria-language/por
 vendor/pooria-language/tests/unit
 vendor/pooria-language/tests/pkg
 vendor/pooria-language/src/stdlib_gen.c
-vendor/pooria-language/src/stdlib_gen.h
+# vendor/pooria-language/src/stdlib_gen.h is tracked on purpose: the
+# vendored snapshot was missing it, breaking clean builds. Do not ignore it.

@@ -5,6 +5,8 @@ import { toggleComment } from '@codemirror/commands';
 import { linter, lintGutter, setDiagnostics } from '@codemirror/lint';
 import { syntaxHighlighting } from '@codemirror/language';
 import { pooriaLanguage, pooriaHighlight, completionExtension } from './pooria-language.js';
+import { MAX_RUN_MS, MAX_INPUT_WAIT_MS, MAX_TOTAL_RUN_MS, MAX_INPUT_LINE_BYTES, MAX_SOURCE_BYTES, utf8ByteLength } from './execution-limits.js';
+import { parseDiagnostics, runtimeDiagnostic, classifyRun } from './diagnostics.js';
 import hello from '../vendor/pooria-language/examples/fizzbuzz.pooria?raw';
 import showcase from '../vendor/pooria-language/examples/showcase.pooria?raw';
 import stats from '../vendor/pooria-language/examples/stats.pooria?raw';
@@ -13,9 +15,7 @@ import './style.css';
 
 const STORAGE_KEY = 'pooria-playground.project.v1';
 const SETTINGS_KEY = 'pooria-playground.settings.v1';
-const MAX_RUN_MS = 6500;
-const MAX_INPUT_WAIT_MS = 120000;
-const MAX_PROJECT_BYTES = 1024 * 1024;
+const MAX_PROJECT_BYTES = MAX_SOURCE_BYTES;
 const $ = selector => document.querySelector(selector);
 const textEncoder = new TextEncoder();
 const examples = [
@@ -37,6 +37,8 @@ const translations = {
     stopped:'Execution stopped',timeout:'Execution stopped after the 6.5 second time limit',newFile:'New source file name',fileAdded:'Source file added',
     imported:'Imported source file(s)',invalidShare:'This share link is invalid or too large',noRuntime:'POORIA engine is not built yet. Run npm run build:engine.',
     outputLimit:'Output limit reached',engineLoaded:'POORIA WASI compiler · 128 MiB memory ceiling',runAgain:'Run complete',
+    compileError:'COMPILE ERROR',runtimeError:'RUNTIME ERROR',exitedState:'EXITED',timeoutState:'TIMEOUT',stoppedState:'STOPPED',limitedState:'LIMITED',engineErrorState:'ENGINE ERROR',
+    totalTimeout:'Execution stopped after the 2 minute overall time limit',fsLimit:'Guest filesystem limit reached — execution stopped',inputTooLarge:'That input line is too large (64 KiB limit)',engineFailed:'POORIA engine failed',
     fullScreenOn:'Exit focus mode',sendInput:'Send input ↵',waitingInput:'Program is waiting — enter a line and send it',inputTimeout:'Stopped after waiting 2 minutes for input',
   },
   fa: {
@@ -50,6 +52,8 @@ const translations = {
     stopped:'اجرا متوقف شد',timeout:'اجرا پس از محدودیت ۶٫۵ ثانیه متوقف شد',newFile:'نام فایل منبع جدید',fileAdded:'فایل منبع افزوده شد',
     imported:'فایل‌های منبع وارد شدند',invalidShare:'پیوند اشتراک نامعتبر یا بیش از حد بزرگ است',noRuntime:'موتور POORIA ساخته نشده است. دستور npm run build:engine را اجرا کنید.',
     outputLimit:'محدودیت خروجی تکمیل شد',engineLoaded:'کامپایلر POORIA WASI · سقف حافظه ۱۲۸ مگابایت',runAgain:'اجرا کامل شد',
+    compileError:'خطای کامپایل',runtimeError:'خطای اجرا',exitedState:'خاتمه‌یافته',timeoutState:'مهلت تمام شد',stoppedState:'متوقف‌شده',limitedState:'در محدودیت',engineErrorState:'خطای موتور',
+    totalTimeout:'اجرا پس از محدودیت کلی ۲ دقیقه متوقف شد',fsLimit:'به محدودیت سیستم فایل مهمان رسیدید — اجرا متوقف شد',inputTooLarge:'این خط ورودی بیش از حد بزرگ است (محدودیت ۶۴ کیلوبایت)',engineFailed:'موتور POORIA ناموفق بود',
     fullScreenOn:'خروج از حالت تمرکز',sendInput:'ارسال ورودی ↵',waitingInput:'برنامه منتظر ورودی است — یک خط بنویسید و ارسال کنید',inputTimeout:'پس از دو دقیقه انتظار برای ورودی متوقف شد',
   }
 };
@@ -59,7 +63,9 @@ let project = loadProject();
 let activeDiagnostics = [];
 let currentWorker = null;
 let currentTimeout = null;
+let currentTotalTimeout = null;
 let lintWorker = null;
+let lintTimeout = null;
 let lintTimer = null;
 let toastTimer = null;
 let requestCounter = 0;
@@ -283,45 +289,62 @@ function newWorker() { return new Worker(new URL('./worker.js', import.meta.url)
 
 function runProgram() {
   if(currentWorker) return;
-  clearTimeout(lintTimer); if(lintWorker) { lintWorker.terminate(); lintWorker=null; }
-  if(!hasEngine()) { appendConsole('stderr',t('noRuntime')+'\n'); setRunState('error'); return; }
+  clearTimeout(lintTimer); if(lintWorker) { clearTimeout(lintTimeout); lintWorker.terminate(); lintWorker=null; }
   project.mainFile=activeFile().name; updateProjectTitle(); saveProject();
   const programInput=$('#stdin').value; $('#stdin').value=''; inputWaiting=false; $('#send-input').hidden=true;
-  const worker=newWorker(); currentWorker=worker; const id=++requestCounter; runStarted=performance.now();
+  const worker=newWorker(); currentWorker=worker; const id=++requestCounter; runStarted=performance.now(); let runStderr=''; let runStdout='';
   clearConsole(); setRunState('running'); $('#run-button').hidden=true; $('#stop-button').hidden=false;
   $('#run-metrics').textContent='RUNNING · 128 MiB max';
   worker.onmessage=({data})=>{
     if(data.id!==id)return;
-    if(data.kind==='output') appendConsole(data.stream,data.text);
-    else if(data.kind==='need-input') { inputWaiting=true; $('#send-input').hidden=false; $('#stdin').placeholder=t('waitingInput'); $('#stdin').focus(); clearTimeout(currentTimeout); currentTimeout=setTimeout(()=>{if(currentWorker===worker){appendConsole('stderr',`\n${t('inputTimeout')}\n`);finishRun(worker,'error',null);}},MAX_INPUT_WAIT_MS); }
-    else if(data.kind==='fatal') { appendConsole('stderr',`${data.message}\n`); finishRun(worker,'error',null); }
+    if(data.kind==='output') { appendConsole(data.stream,data.text); if(data.stream==='stderr'&&runStderr.length<1024*1024) runStderr+=data.text||''; else if(data.stream==='stdout'&&runStdout.length<1024) runStdout+=data.text||''; }
+    else if(data.kind==='need-input') { inputWaiting=true; $('#send-input').hidden=false; $('#stdin').placeholder=t('waitingInput'); $('#stdin').focus(); clearTimeout(currentTimeout); currentTimeout=setTimeout(()=>{if(currentWorker===worker){appendConsole('stderr',`\n${t('inputTimeout')}\n`);finishRun(worker,{status:'timeout',exitCode:null});}},MAX_INPUT_WAIT_MS); }
+    else if(data.kind==='fatal') { appendConsole('stderr',`${data.message}\n`); finishRun(worker,{status:data.code==='busy'?'busy':'error',exitCode:null}); }
     else if(data.kind==='done') {
       const elapsed=Math.max(0,data.elapsedMs);
       $('#run-metrics').textContent=`${elapsed} ms · ${(data.memoryBytes/1048576).toFixed(2)} MiB WASM`;
-      finishRun(worker,data.exitCode===0?'success':'error',data.exitCode);
+      if(data.status&&data.status!=='ok') {
+        if(data.message) appendConsole('stderr',`${data.message}\n`);
+        const status=data.status==='output-limit'||data.status==='fs-limit'||data.status==='input-limit'?'limited':'error';
+        finishRun(worker,{status,exitCode:null});
+        return;
+      }
+      const classification=classifyRun({exitCode:data.exitCode,stderrText:runStderr,stdoutText:runStdout});
+      if(classification==='compile-error') {
+        activeDiagnostics=parseDiagnostics(runStderr); renderDiagnostics(activeDiagnostics); setDiagnostics(view,mapDiagnostics(activeDiagnostics,activeFile().name));
+      } else if(classification==='runtime-error') {
+        const located=runtimeDiagnostic(runStderr);
+        if(located) { activeDiagnostics=[located]; renderDiagnostics(activeDiagnostics); setDiagnostics(view,mapDiagnostics(activeDiagnostics,activeFile().name)); }
+      }
+      const stateByClass={'success':'success','compile-error':'compile-error','runtime-error':'runtime-error','exited':'exited','error':'error'};
+      finishRun(worker,{status:stateByClass[classification]||'error',exitCode:data.exitCode});
     }
   };
-  worker.onerror=event=>{appendConsole('stderr',`${event.message||'Worker failed'}\n`);finishRun(worker,'error',null);};
+  worker.onerror=event=>{appendConsole('stderr',`${event.message||'Worker failed'}\n`);finishRun(worker,{status:'error',exitCode:null});};
   currentTimeout=setTimeout(()=>{
-    if(currentWorker===worker){appendConsole('stderr',`\n${t('timeout')}\n`);finishRun(worker,'error',null);}
+    if(currentWorker===worker){appendConsole('stderr',`\n${t('timeout')}\n`);finishRun(worker,{status:'timeout',exitCode:null});}
   },MAX_RUN_MS);
+  currentTotalTimeout=setTimeout(()=>{
+    if(currentWorker===worker){appendConsole('stderr',`\n${t('totalTimeout')}\n`);finishRun(worker,{status:'timeout',exitCode:null});}
+  },MAX_TOTAL_RUN_MS);
   worker.postMessage({id,mode:'run',engineUrl:engineUrl(),files:projectSources(),mainFile:project.mainFile,stdin:programInput});
 }
-function finishRun(worker,state,exitCode) {
+function finishRun(worker,{status='error',exitCode=null}={}) {
   if(currentWorker!==worker)return;
-  clearTimeout(currentTimeout);currentTimeout=null;currentWorker=null;worker.terminate();
-  $('#run-button').hidden=false;$('#stop-button').hidden=true;$('#send-input').hidden=true;inputWaiting=false;$('#stdin').placeholder=settings.language==='fa'?'پاسخ‌های input() را اینجا و هر پاسخ را در یک خط بنویسید…':'Type input() responses here, one per line...';setRunState(state);
-  if(state==='success') appendConsole('system',`\n${t('runAgain')} · exit ${exitCode}\n`);
+  clearTimeout(currentTimeout);currentTimeout=null;clearTimeout(currentTotalTimeout);currentTotalTimeout=null;currentWorker=null;worker.terminate();
+  $('#run-button').hidden=false;$('#stop-button').hidden=true;$('#send-input').hidden=true;inputWaiting=false;$('#stdin').placeholder=settings.language==='fa'?'پاسخ‌های input() را اینجا و هر پاسخ را در یک خط بنویسید…':'Type input() responses here, one per line...';setRunState(status);
+  if(status==='success') appendConsole('system',`\n${t('runAgain')} · exit ${exitCode}\n`);
+  else if(status==='exited'&&exitCode!==null) appendConsole('system',`\nProgram exited with code ${exitCode}\n`);
   else if(exitCode!==null) appendConsole('system',`\nExit code ${exitCode}\n`);
   $('#run-metrics').textContent=$('#run-metrics').textContent.replace('RUNNING · 128 MiB max',`${Math.round(performance.now()-runStarted)} ms · worker isolated`);
 }
 function stopProgram(timeout=true) {
   if(!currentWorker)return;
   appendConsole('system',`\n${timeout?t('timeout'):t('stopped')}\n`);
-  finishRun(currentWorker,'error',null);
+  finishRun(currentWorker,{status:timeout?'timeout':'stopped',exitCode:null});
 }
 function setRunState(state) {
-  const label={idle:t('idle'),running:t('running'),success:t('success'),error:t('error')}[state]||state;
+  const label={idle:t('idle'),running:t('running'),success:t('success'),error:t('error'),'compile-error':t('compileError'),'runtime-error':t('runtimeError'),exited:t('exitedState'),timeout:t('timeoutState'),stopped:t('stoppedState'),limited:t('limitedState'),busy:t('busy')}[state]||t('error');
   const node=$('#run-state'); node.textContent=label; node.className=`run-state ${state}`;
 }
 function clearConsole() {
@@ -331,14 +354,16 @@ function clearConsole() {
 function sendProgramInput() {
   if(!currentWorker||!inputWaiting)return;
   const text=$('#stdin').value;
+  if(utf8ByteLength(text)>MAX_INPUT_LINE_BYTES){showToast(t('inputTooLarge'));return;}
   currentWorker.postMessage({type:'input',id:requestCounter,text});
   $('#stdin').value='';$('#send-input').hidden=true;inputWaiting=false;$('#stdin').placeholder='';
-  clearTimeout(currentTimeout);const worker=currentWorker;currentTimeout=setTimeout(()=>{if(currentWorker===worker){appendConsole('stderr',`\n${t('timeout')}\n`);finishRun(worker,'error',null);}},MAX_RUN_MS);
+  clearTimeout(currentTimeout);const worker=currentWorker;currentTimeout=setTimeout(()=>{if(currentWorker===worker){appendConsole('stderr',`\n${t('timeout')}\n`);finishRun(worker,{status:'timeout',exitCode:null});}},MAX_RUN_MS);
 }
 function appendConsole(stream,text) {
   if(!text)return;
   const output=$('#console-output');
   if(output.querySelector('.empty-console'))output.replaceChildren();
+  if(output.childElementCount>4000)return;
   const element=document.createElement('span');
   element.className=`out-line ${stream==='stderr'?'stderr':stream==='system'?'system':'stdout'}`;
   element.textContent=text;
@@ -346,26 +371,27 @@ function appendConsole(stream,text) {
 }
 
 function scheduleLint() {
-  clearTimeout(lintTimer); if(lintWorker) { lintWorker.terminate(); lintWorker=null; }
+  clearTimeout(lintTimer); if(lintWorker) { clearTimeout(lintTimeout); lintWorker.terminate(); lintWorker=null; }
   const snapshot=projectSources(); const fileName=project.mainFile;
   lintTimer=setTimeout(()=>runLint(snapshot,fileName),800);
 }
 function runLint(files,mainFile) {
-  if(!hasEngine())return;
   activeDiagnostics=[];
-  const worker=newWorker();lintWorker=worker;const id=++requestCounter;
+  const worker=newWorker();lintWorker=worker;const id=++requestCounter;let checkStderr='';
   $('#diagnostic-status').innerHTML=`<span class="status-check">◌</span><span>${escapeHtml(t('checking'))}</span>`;
   worker.onmessage=({data})=>{
     if(data.id!==id)return;
     if(data.kind==='output'&&data.stream==='stderr'){
-      const lines=(data.text||'').split('\n');
-      activeDiagnostics.push(...parseDiagnostics(lines,files));
+      // Accumulate complete stderr and parse once at completion:
+      // worker output chunks may split a diagnostic line in half.
+      checkStderr+=data.text||'';
     }
     if(data.kind==='fatal') {
       activeDiagnostics=[]; if(data.message) $('#diagnostic-status').textContent=data.message;
       finishLint(worker); return;
     }
     if(data.kind==='done') {
+      activeDiagnostics=parseDiagnostics(checkStderr);
       const mapped=mapDiagnostics(activeDiagnostics,activeFile().name);
       setDiagnostics(view,mapped);renderDiagnostics(activeDiagnostics);
       const hasErrors=activeDiagnostics.some(diag=>diag.severity==='error');
@@ -375,19 +401,9 @@ function runLint(files,mainFile) {
   };
   worker.onerror=()=>finishLint(worker);
   worker.postMessage({id,mode:'check',engineUrl:engineUrl(),files,mainFile,stdin:''});
-  setTimeout(()=>{if(lintWorker===worker)finishLint(worker);},MAX_RUN_MS);
+  lintTimeout=setTimeout(()=>{if(lintWorker===worker)finishLint(worker);},MAX_RUN_MS);
 }
-function finishLint(worker) { if(lintWorker===worker){lintWorker=null;worker.terminate();} }
-function parseDiagnostics(lines,files) {
-  const found=[];
-  for(const line of lines) {
-    const match=line.match(/^(.*?):(\d+):(\d+):\s+(error|warning|note):\s+(.*)$/);
-    if(!match)continue;
-    const path=match[1].replace(/^workspace\//,'');
-    found.push({file:path,line:Number(match[2]),column:Number(match[3]),severity:match[4],message:match[5]});
-  }
-  return found;
-}
+function finishLint(worker) { if(lintWorker===worker){clearTimeout(lintTimeout);lintTimeout=null;lintWorker=null;worker.terminate();} }
 function mapDiagnostics(diagnostics,fileName) {
   const inFile=diagnostics.filter(diagnostic=>diagnostic.file===fileName||diagnostic.file.endsWith(`/${fileName}`));
   return inFile.map(diagnostic=>{
@@ -422,16 +438,17 @@ function formatSource() {
   worker.onmessage=({data})=>{
     if(data.id!==id)return;
     if(data.kind==='output'){if(data.stream==='stderr')errors+=data.text;else formatted+=data.text;}
-    if(data.kind==='fatal'){appendConsole('stderr',`${data.message}\n`);finishRun(worker,'error',null);}
+    if(data.kind==='fatal'){appendConsole('stderr',`${data.message}\n`);finishRun(worker,{status:'error',exitCode:null});}
     if(data.kind==='done'){
-      clearTimeout(currentTimeout);currentWorker=null;worker.terminate();$('#run-button').hidden=false;$('#stop-button').hidden=true;
-      if(data.exitCode===0){
+      clearTimeout(currentTimeout);currentTimeout=null;clearTimeout(currentTotalTimeout);currentTotalTimeout=null;currentWorker=null;worker.terminate();$('#run-button').hidden=false;$('#stop-button').hidden=true;
+      if(data.status&&data.status!=='ok'){if(data.message)appendConsole('stderr',`${data.message}\n`);setRunState('limited');showToast(t('formatFailed'));}
+      else if(data.exitCode===0){
         activeFile().content=formatted;ignoreEditorUpdates=true;view.dispatch({changes:{from:0,to:view.state.doc.length,insert:formatted},selection:{anchor:0}});ignoreEditorUpdates=false;saveProject();showToast(t('formatDone'));setRunState('success');scheduleLint();
-      }else{appendConsole('stderr',errors);setRunState('error');showToast(t('formatFailed'));}
+      }else{appendConsole('stderr',errors);activeDiagnostics=parseDiagnostics(errors);renderDiagnostics(activeDiagnostics);setDiagnostics(view,mapDiagnostics(activeDiagnostics,activeFile().name));setRunState('compile-error');showToast(t('formatFailed'));}
       $('#run-metrics').textContent=`${data.elapsedMs} ms · POORIA formatter`;
     }
   };
-  worker.onerror=event=>{appendConsole('stderr',`${event.message}\n`);currentWorker=null;worker.terminate();setRunState('error');};
+  worker.onerror=event=>{appendConsole('stderr',`${event.message}\n`);clearTimeout(currentTimeout);clearTimeout(currentTotalTimeout);currentWorker=null;worker.terminate();setRunState('error');};
   currentTimeout=setTimeout(()=>{if(currentWorker===worker)stopProgram(true);},MAX_RUN_MS);
   worker.postMessage({id,mode:'format',engineUrl:engineUrl(),files:projectSources(),mainFile:activeFile().name,stdin:''});
 }
@@ -462,7 +479,9 @@ function applySettings() {
 function showToast(message) {
   const toast=$('#toast');toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2500);
 }
-function hasEngine() { return true; }
+// Engine availability is reported by the worker's structured
+// 'engine-load' fatal (see src/worker.js); there is no build-time
+// flag to probe from the UI.
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 function escapeForAttribute(value) { return escapeHtml(value); }
 
