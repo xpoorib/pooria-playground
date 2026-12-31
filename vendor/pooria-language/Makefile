@@ -41,10 +41,14 @@ all: por
 src/stdlib_gen.c: lib/*.pooria tools/embed.py
 	$(PYTHON) tools/embed.py lib src/stdlib_gen.c
 
+# Playground patch: the upstream rule touched an EMPTY header, but
+# compile.c/stdlib_gen.c need the PorStdlibEntry declaration. Recreate
+# the real declaration when the header is missing/empty; never clobber
+# the tracked, commented copy in src/stdlib_gen.h.
 src/stdlib_gen.h: src/stdlib_gen.c
-	@touch src/stdlib_gen.h
+	@test -s $@ || printf '#ifndef POR_STDLIB_GEN_H\n#define POR_STDLIB_GEN_H\ntypedef struct { const char *name; const char *src; } PorStdlibEntry;\nextern const PorStdlibEntry por_stdlib_sources[];\n#endif\n' > $@
 
-por: $(CORE_SRC) $(CLI_SRC) $(PKG_SRC) $(HDRS) src/stdlib_gen.c
+por: $(CORE_SRC) $(CLI_SRC) $(PKG_SRC) $(HDRS) src/stdlib_gen.c src/stdlib_gen.h
 	$(CC) $(CFLAGS) -o $@ $(CORE_SRC) $(CLI_SRC) $(PKG_SRC) $(LDFLAGS)
 
 tests/unit: $(CORE_SRC) $(PKG_SRC) tests/unit.c $(HDRS) src/stdlib_gen.c

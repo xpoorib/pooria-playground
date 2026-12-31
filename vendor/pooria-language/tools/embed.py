@@ -11,7 +11,10 @@ def main():
     for fn in sorted(os.listdir(libdir)):
         if not fn.endswith(".pooria"):
             continue
-        name = fn[:-4]
+        # Strip the FULL ".pooria" suffix. The .por-era [:-4] left a
+        # trailing ".po" in every module name ("Strings.po"), so bare
+        # `use Strings.` failed to resolve against the embedded table.
+        name = fn[:-len(".pooria")]
         with open(os.path.join(libdir, fn), "r", encoding="utf-8") as f:
             text = f.read()
         entries.append((name, text))

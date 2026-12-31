@@ -1,173 +1,136 @@
-import { WASI, WASIProcExit, File, OpenFile, ConsoleStdout, PreopenDirectory, Directory } from '@bjorn3/browser_wasi_shim';
+/* Dedicated POORIA execution worker.
+ *
+ * Trust boundary: this worker is the ONLY place guest POORIA code
+ * runs. It is disposable -- the UI creates one per run/lint/format and
+ * terminates it on completion, stop, or timeout. The UI (main thread)
+ * never instantiates guest code. This worker also handles exactly one
+ * execution at a time: a second request while busy is rejected with a
+ * structured 'busy' fatal instead of corrupting shared input/output
+ * state (the previous implementation let concurrent requests overwrite
+ * each other's globals).
+ */
+import { compileEngine, executeEngine } from './engine-runner.js';
+import { PlaygroundError } from './execution-limits.js';
 
-const MAX_SOURCE_BYTES = 1024 * 1024;
-const MAX_FILES = 32;
-const MAX_OUTPUT_BYTES = 512 * 1024;
-const encoder = new TextEncoder();
-let compiledEngine;
+let compiledEnginePromise = null;
+let busy = false;
 let activeRequestId = null;
 let inputResolver = null;
-let inputQueue = new Uint8Array(0);
-let inputOffset = 0;
-let outputBytes = 0;
-let outputTruncated = false;
 
 self.onmessage = event => {
   const data = event.data;
   if (data?.type === 'input') {
     if (data.id === activeRequestId && inputResolver) {
-      const line = String(data.text ?? '');
-      const bytes = encoder.encode(line.endsWith('\n') ? line : `${line}\n`);
-      const remaining = inputQueue.subarray(inputOffset);
-      inputQueue = new Uint8Array(remaining.length + bytes.length);
-      inputQueue.set(remaining); inputQueue.set(bytes, remaining.length); inputOffset = 0;
-      const resume = inputResolver; inputResolver = null; resume();
+      const resume = inputResolver;
+      inputResolver = null;
+      resume(String(data.text ?? ''));
     }
     return;
   }
   void handleRequest(data);
 };
 
+function validateEngineUrl(engineUrl) {
+  if (typeof engineUrl !== 'string' || !engineUrl) {
+    throw new PlaygroundError('engine-load', 'POORIA engine URL is missing.');
+  }
+  let url;
+  try {
+    url = new URL(engineUrl, self.location.href);
+  } catch {
+    throw new PlaygroundError('engine-load', 'POORIA engine URL is invalid.');
+  }
+  // The engine must come from this origin (the host UI constructs it
+  // from BASE_URL); a worker must never fetch guest-selected code.
+  if (url.origin !== self.location.origin || !url.pathname.endsWith('/por.wasm')) {
+    throw new PlaygroundError('engine-load', 'Refusing to load a POORIA engine from a non-local URL.');
+  }
+  return url.href;
+}
+
+async function loadEngine(engineUrl) {
+  const url = validateEngineUrl(engineUrl);
+  if (!compiledEnginePromise) {
+    compiledEnginePromise = (async () => {
+      const response = await fetch(url, { cache: 'force-cache' });
+      if (!response.ok) {
+        throw new PlaygroundError('engine-load', `Unable to load the local POORIA engine (${response.status}).`);
+      }
+      const declaredType = response.headers?.get?.('content-type') || '';
+      if (declaredType.includes('text/html')) {
+        throw new PlaygroundError('engine-load', 'The POORIA engine request returned HTML instead of WebAssembly (it may not be cached yet); reload the page while online.');
+      }
+      return compileEngine(await response.arrayBuffer());
+    })();
+    // Do not cache a failed load forever: the next run may succeed
+    // after the service worker/network recovers.
+    compiledEnginePromise.catch(() => { compiledEnginePromise = null; });
+  }
+  return compiledEnginePromise;
+}
+
 async function handleRequest(data) {
   const requestId = data?.id;
-  activeRequestId = requestId;
-  outputBytes = 0; outputTruncated = false;
-  try {
-    if (!['run', 'check', 'format'].includes(data?.mode)) throw new Error('Unknown worker request.');
-    const entries = normalizeFiles(data.files, data.mainFile);
-    const sourceBytes = entries.reduce((sum, [, source]) => sum + encoder.encode(source).byteLength, 0);
-    if (sourceBytes > MAX_SOURCE_BYTES) throw new Error('Project source exceeds the 1 MiB execution limit.');
-    if (!compiledEngine) {
-      const response = await fetch(data.engineUrl, { cache: 'force-cache' });
-      if (!response.ok) throw new Error(`Unable to load the local POORIA engine (${response.status}).`);
-      compiledEngine = await WebAssembly.compile(await response.arrayBuffer());
-    }
-    const stdinText = String(data.stdin ?? '').slice(0, 262144);
-    inputQueue = encoder.encode(stdinText);
-    inputOffset = 0;
-    const files = new Map(entries.map(([name, source]) => [name, new File(encoder.encode(source))]));
-    const mainName = safePath(data.mainFile || 'main.pooria');
-    const root = buildDirectoryTree(files);
-    const stdin = new OpenFile(new File(inputQueue, { readonly: true }));
-    const stdOutDecoder = new TextDecoder('utf-8', { fatal: false });
-    const stdErrDecoder = new TextDecoder('utf-8', { fatal: false });
-    const emit = (stream, text) => {
-      if (!text || outputTruncated) return;
-      const bytes = encoder.encode(text).byteLength;
-      if (outputBytes + bytes > MAX_OUTPUT_BYTES) {
-        outputTruncated = true;
-        self.postMessage({ id: requestId, kind: 'output', stream: 'stderr', text: '\n[output limit reached: 512 KiB]\n' });
-        return;
-      }
-      outputBytes += bytes;
-      self.postMessage({ id: requestId, kind: 'output', stream, text });
-    };
-    const stdout = new ConsoleStdout(bytes => emit('stdout', stdOutDecoder.decode(bytes, { stream: true })));
-    const stderr = new ConsoleStdout(bytes => emit('stderr', stdErrDecoder.decode(bytes, { stream: true })));
-    const fds = [stdin, stdout, stderr, new PreopenDirectory('/', root.contents)];
-    const modeArg = data.mode === 'check' ? '--check' : data.mode === 'format' ? '--format' : null;
-    const args = modeArg ? [modeArg, `workspace/${mainName}`] : [`workspace/${mainName}`];
-    const wasi = new WASI(['por-browser', ...args], ['LANG=C.UTF-8'], fds, { debug: false });
-    const startedAt = performance.now();
-    const supportsJspi = data.mode === 'run' && typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
-    if (supportsJspi && inputQueue.length && inputQueue.at(-1) !== 10) {
-      const lineTerminated = new Uint8Array(inputQueue.length + 1);
-      lineTerminated.set(inputQueue); lineTerminated[inputQueue.length] = 10; inputQueue = lineTerminated;
-    }
-    let instance;
-    if (supportsJspi) {
-      const syncRead = wasi.wasiImport.fd_read;
-      wasi.wasiImport.fd_read = new WebAssembly.Suspending(async (fd, iovecs, count, bytesRead) => {
-        if (fd !== 0) return syncRead(fd, iovecs, count, bytesRead);
-        while (inputOffset >= inputQueue.length) {
-          self.postMessage({ id: requestId, kind: 'need-input' });
-          await new Promise(resolve => { inputResolver = resolve; });
-        }
-        const view = new DataView(instance.exports.memory.buffer);
-        const heap = new Uint8Array(instance.exports.memory.buffer);
-        let copied = 0;
-        for (let index = 0; index < count && inputOffset < inputQueue.length; index++) {
-          const entry = iovecs + index * 8;
-          const pointer = view.getUint32(entry, true);
-          const length = view.getUint32(entry + 4, true);
-          const amount = Math.min(length, inputQueue.length - inputOffset);
-          heap.set(inputQueue.subarray(inputOffset, inputOffset + amount), pointer);
-          inputOffset += amount; copied += amount;
-        }
-        view.setUint32(bytesRead, copied, true);
-        return 0;
-      });
-    }
-    instance = await WebAssembly.instantiate(compiledEngine, {
-      wasi_snapshot_preview1: wasi.wasiImport,
-      wasi_unstable: wasi.wasiImport
-    });
-    const initialBytes = instance.exports.memory?.buffer?.byteLength ?? 0;
-    let exitCode;
-    if (supportsJspi) {
-      try {
-        await WebAssembly.promising(instance.exports._start)();
-        exitCode = 0;
-      } catch (error) {
-        if (error instanceof WASIProcExit) exitCode = error.code;
-        else throw error;
-      }
-    } else {
-      exitCode = wasi.start(instance);
-    }
-    const finalBytes = instance.exports.memory?.buffer?.byteLength ?? initialBytes;
-    emit('stdout', stdOutDecoder.decode());
-    emit('stderr', stdErrDecoder.decode());
+  if (busy) {
     self.postMessage({
-      id: requestId, kind: 'done', mode: data.mode, exitCode,
-      elapsedMs: Math.round(performance.now() - startedAt), memoryBytes: finalBytes,
-      memoryGrowthBytes: Math.max(0, finalBytes - initialBytes), interactiveInput: supportsJspi
+      id: requestId, kind: 'fatal', code: 'busy',
+      message: 'POORIA worker is already executing a program. Wait for it to finish or stop it first.'
+    });
+    return;
+  }
+  busy = true;
+  activeRequestId = requestId;
+  try {
+    if (!['run', 'check', 'format'].includes(data?.mode)) {
+      throw new PlaygroundError('validation', 'Unknown worker request.');
+    }
+    const module = await loadEngine(data.engineUrl);
+    const supportsJspi = data.mode === 'run'
+      && typeof WebAssembly.Suspending === 'function'
+      && typeof WebAssembly.promising === 'function';
+    const result = await executeEngine({
+      module,
+      mode: data.mode,
+      files: data.files,
+      mainFile: data.mainFile,
+      stdin: String(data.stdin ?? ''),
+      interactive: supportsJspi,
+      onOutput: (stream, text) => {
+        if (activeRequestId === requestId) {
+          self.postMessage({ id: requestId, kind: 'output', stream, text });
+        }
+      },
+      onNeedInput: () => new Promise(resolve => {
+        inputResolver = resolve;
+        if (activeRequestId === requestId) {
+          self.postMessage({ id: requestId, kind: 'need-input' });
+        }
+      })
+    });
+    self.postMessage({
+      id: requestId,
+      kind: 'done',
+      mode: data.mode,
+      status: result.status,
+      message: result.message || null,
+      exitCode: result.exitCode,
+      elapsedMs: result.elapsedMs,
+      memoryBytes: result.memoryBytes,
+      memoryGrowthBytes: result.memoryGrowthBytes,
+      outputBytes: result.outputBytes,
+      outputTruncated: result.outputTruncated,
+      interactiveInput: result.interactiveInput
     });
   } catch (error) {
-    self.postMessage({ id: requestId, kind: 'fatal', message: error?.message || String(error) });
+    self.postMessage({
+      id: requestId,
+      kind: 'fatal',
+      code: error instanceof PlaygroundError ? error.code : 'engine-error',
+      message: error?.message || String(error)
+    });
   } finally {
+    busy = false;
     activeRequestId = null;
     inputResolver = null;
   }
-}
-
-function normalizeFiles(input, mainFile) {
-  if (!Array.isArray(input) || input.length < 1 || input.length > MAX_FILES) throw new Error('Project must contain 1–32 source files.');
-  const seen = new Set();
-  const files = input.map(file => {
-    const name = safePath(file?.name);
-    if (!name.endsWith('.pooria')) throw new Error(`Only .pooria sources can be run (${name}).`);
-    if (seen.has(name)) throw new Error(`Duplicate project file: ${name}`);
-    seen.add(name);
-    if (typeof file.content !== 'string') throw new Error(`Invalid source file: ${name}`);
-    return [name, file.content];
-  });
-  const normalizedMain = safePath(mainFile || 'main.pooria');
-  if (!seen.has(normalizedMain)) throw new Error(`Main source not found: ${normalizedMain}`);
-  return files;
-}
-
-function safePath(value) {
-  const path = String(value || '').replaceAll('\\', '/');
-  const segments = path.split('/').filter(Boolean);
-  if (!segments.length || segments.some(segment => segment === '.' || segment === '..' || segment.includes('\0')) || /^[A-Za-z]:/.test(path) || path.startsWith('/')) {
-    throw new Error('Project filenames must be relative and cannot contain traversal segments.');
-  }
-  return segments.join('/');
-}
-
-function buildDirectoryTree(files) {
-  const root = new Directory(new Map());
-  for (const [name, file] of files) {
-    const parts = name.split('/');
-    let directory = root;
-    for (const part of parts.slice(0, -1)) {
-      let child = directory.contents.get(part);
-      if (!child) { child = new Directory(new Map()); child.parent = directory; directory.contents.set(part, child); }
-      if (!(child instanceof Directory)) throw new Error(`Project path conflicts with a directory: ${name}`);
-      directory = child;
-    }
-    directory.contents.set(parts.at(-1), file);
-  }
-  return root;
 }
